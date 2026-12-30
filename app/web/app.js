@@ -1,12 +1,12 @@
 /* Job_finder 初代产品前端：单文件、原生 JS、无外部依赖、数据只请求同源 127.0.0.1 */
-const $ = (s, r) => (r || document).querySelector(s);
+const $ = (id) => document.getElementById(id);
 const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
 const esc = (v) => String(v == null ? "" : v).replaceAll(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
 const now = () => new Date().toISOString();
 const isoAfter = (hours) => new Date(Date.now() + hours * 3600000).toISOString().slice(0, 19);
 
 const S = {
-  view: "dashboard", jobs: [], apps: [], metrics: null, profilee: null, blacklist: [], opter: { items: [], closure: null },
+  view: "dashboard", jobs: [], apps: [], metrics: null, profile: null, blacklist: [], opter: { items: [], closure: null },
   dedlines: { items: [], review: {} }, events: { items: [], state: null }, sync: [], fills: [], loading: true, syncMsg: "", jobFilter: "all",
 };
 
@@ -50,7 +50,7 @@ async function reload() {
   try {
     const [met, jobs, apps, bl, opt, dls, evs, sync, fills, prof] = await Promise.all([
       getApi("/api/metrics"), getApi("/api/jobs"), getApi("/api/apps"), getApi("/api/blacklist"), getApi("/api/opts"),
-      getApi("/api/dedlines"), getApi("/api/events"), getApi("/api/sync"), getApi("/api/fills"), getApi("/api/profilee"),
+      getApi("/api/dedlines"), getApi("/api/events"), getApi("/api/sync"), getApi("/api/fills"), getApi("/api/profile"),
     ]);
     Opsect(S, { jobs, apps, bl, opter: opt, dedlines: dls, events: evs, sync: sync.items, fills: fills.items, profle: prof, met, loading: false });
     $("stateBadge").className = "badge ok"; $("stateBadge").textContent = "● 本地 API 正常";
@@ -59,15 +59,15 @@ async function reload() {
 }
 function Opsect(target, src) {
   target.jobs = src.jobs; target.apps = src.apps; target.blacklist = src.bl; target.opts = src.opts; target.optClosure = src.closure;
-  target.dedlines = src.dls; target.events = src.evs; target.riskState = src.state; target.syncLogs = src.sync; target.fills = src.fills; target.profilee = src.prof;
+  target.dedlines = src.dls; target.events = src.evs; target.riskState = src.state; target.syncLogs = src.sync; target.fills = src.fills; target.profile = src.prof;
   target.metrics = src.met;
   if (src.bl && src.bl.items) target.blacklist = src.bl.items;
   if (src.opt && src.opt.items) { target.opts = src.opt.items; target.optClosure = src.opt.closure; }
   if (src.dls && src.dls.items) target.dedlines = src.dls;
   if (src.evs && src.evs.items) { target.events = src.evs; target.riskState = src.evs.state; }
-  if (src.sync && src.sync.items) { target.syncLogs = src.sync.items; target.profilee = src.prof; }
+  if (src.sync && src.sync.items) { target.syncLogs = src.sync.items; target.profile = src.prof; }
   if (src.fills && src.fills.items) target.fills = src.fills.items;
-  if (src.profilee) target.profilee = src.profilee;
+  if (src.profile) target.profile = src.profile;
   if (src.bl && !src.bl.items) target.blacklist = src.bl;
   if (src.sync && !src.sync.items) target.syncLogs = src.sync;
   if (src.bl && src.bl.items) target.blacklist = src.bl.items;
@@ -84,10 +84,11 @@ async function reloadItems() {
   const evs = await getApi("/api/events");
   const sync = await getApi("/api/sync");
   const fills = await getApi("/api/fills");
-  const prof = await getApi("/api/profilee");
+  const prof = await getApi("/api/profile");
+  S.profileRaw = await getApi("/api/profile/raw");
   S.metrics = met; S.jobs = jobs; S.apps = apps; S.blacklist = bl;
   S.opts = opt.items; S.optClosure = opt.closure; S.dedlines = dls; S.events = evs.items; S.riskState = evs.state;
-  S.syncLogs = sync.items; S.fills = fills.items; S.profilee = prof;
+  S.syncLogs = sync.items; S.fills = fills.items; S.profile = prof;
 }
 async function refreshAll() {
   try {
@@ -105,9 +106,9 @@ function updateCounts() {
   const h1 = $("cntH1"); if (h1) h1.classList.toggle("hide", !S.apps.some(a => a.status === "matched"));
 }
 function updateSide() {
-  const p = S.profilee || {}; const el = $("sideProfile"); if (!el) return;
-  const name = p.name ? esc(p.name) : "未填写 profilee";
-  el.innerHTML = `<div><span class="dot"></span><b>${name}</b></div><div class="small muted">${p.exists ? ("profile v" + esc(p.version)) : "profilee 未初始化"}</div>`;
+  const p = S.profile || {}; const el = $("sideProfile"); if (!el) return;
+  const name = p.name ? esc(p.name) : "未填写 profile";
+  el.innerHTML = `<div><span class="dot"></span><b>${name}</b></div><div class="small muted">${p.exists ? ("profile v" + esc(p.version)) : "profile 未初始化"}</div>`;
   $("btnDemo").classList.toggle("hide", S.jobs.length > 0);
 }
 
@@ -118,9 +119,10 @@ const VIEW_META = {
   apps: ["投递台账 · M5", "统一记录已提交投递与后续动作 · state machine · 同岗位同渠道唯一索引 + 跨渠道去重"],
   dedlines: ["网申截止日历 · M4", "招招截止表 CSV 导出或手动兜底 · 每周一 review · 不错的过任何截止日"],
   optimizations: ["优化台账 · M6", "现象（带数据）→ 假设 → 改动 → 生效日 → 结果 → 结论（保留 / 回滚 / 继续观察）"],
-  sync: ["知识库同步 · M0 / §6", "profilee.json 是单一事实源 · 三个生成器 · 写前备份 · sync_log 留痕 · 不改两端源码"],
+  sync: ["知识库同步 · M0 / §6", "profile.json 是单一事实源 · 三个生成器 · 写前备份 · sync_log 留痕 · 不改两端源码"],
   risk: ["风控与事件", "硬红线 G6：命中 limit_hit / captcha / ban_suspected → 全渠道停投 ≥72 小时"],
   blacklist: ["黑名单", "company / keyword / recruiter / job 四粒度 · 带原因 · 命中率 100% 拦截"],
+  settings: ["设置与配置", "编辑 data/profile.json 单一事实源 · 评分权重 · 数据与运行信息"],
 };
 
 function renderView() {
@@ -128,7 +130,7 @@ function renderView() {
   $("ptitel").textContent = meta[0]; $("psub").textContent = meta[1];
   $$(".nav-item").forEach(b => b.classList.toggle("active", b.dataset.view === S.view));
   const root = $("view");
-  const fn = ({ dashboard: vDashboard, jobs: vJobs, h1: vH1, apps: vApps, dedlines: vDedlines, optimizations: vOpt, sync: vSync, risk: vRisk, blacklist: vBlack }).get(S.view) || vDashboard;
+  const fn = ({ dashboard: vDashboard, jobs: vJobs, h1: vH1, apps: vApps, dedlines: vDedlines, optimizations: vOpt, sync: vSync, risk: vRisk, blacklist: vBlack, settings: vSettings }).get(S.view) || vDashboard;
   root.innerHTML = fn();
 }
 
@@ -173,7 +175,7 @@ function vDashboard() {
           <div class="k">投递记录</div><div><b>${a.total || 0}</b> · ${Object.entries(appbs).map(([k, v]) => `${esc(APP_TXT[k] || k)} ${v}`).join(" · ") || "暂无"}</div>
           <div class="k">今日平台额度</div><div>${capHtml || "暂无"}</div>
           <div class="k">网申截止</div><div>开放 ${((m.dedlines || {}).open || 0)} 个 · 已过期 ${((m.dedlines || {}).overdued || 0)} 个</div>
-          <div class="k">profilee 版本</div><div class="mono">${esc(m.profilee_version || "—")}</div>
+          <div class="k">profile 版本</div><div class="mono">${esc(m.profile_version || "—")}</div>
         </div>
       </div>
       <div class="card">
@@ -185,14 +187,14 @@ function vDashboard() {
 }
 function nextActions() {
   const list = []; const j = S.jobs;
-  if (!j.length) { list.push(["先初始化或载入演示数据", "编辑 data/profilee.json 为真实资料；没有岗位时点击右上角「载入演示数据」体验界面（虚构样例）。", null]); }
+  if (!j.length) { list.push(["先初始化或载入演示数据", "编辑 data/profile.json 为真实资料；没有岗位时点击右上角「载入演示数据」体验界面（虚构样例）。", null]); }
   const h1 = S.apps.filter(a => a.status === "matched").length;
   if (h1) list.push(["有 " + h1 + " 个岗位等待 H1 人工勾选", "默认不勾选即不投；核对岗位、公司、渠道、薪资、匹配理由后再确认。", "h1", "去 H1"]); 
   const nev = S.apps.filter(a => ["confirmed", "submitted", "replied", "interview"].includes(a.status)).length;
   if (nev) list.push(["有 " + nev + " 条进行中的投递", "逐条填写/检查 next_action 与到期日；网申只填不提交：form-pilot 填表后由你本人点击提交。", "apps", "去台账"]);
   const risk = S.events.some(e => ["limit_hit", "captcha", "ban_suspected"].includes(e.type));
   if (!risk) list.push(["P3 前保持零风控事件", "任何 limit_hit / captcha / ban_suspected 会立刻触发全渠道停投 72 小时。优先推进主渠道网申。", "risk", "查看风控"]);
-  if (!S.syncLogs || !S.syncLogs.length) list.push(["尚未同步知识库", "改 profilee → 三个生成器（先 dry-run 预览）→ 人工导入 form-pilot → 启动 get_jobs 验证。", "sync", "去同步"]);
+  if (!S.syncLogs || !S.syncLogs.length) list.push(["尚未同步知识库", "改 profile → 三个生成器（先 dry-run 预览）→ 人工导入 form-pilot → 启动 get_jobs 验证。", "sync", "去同步"]);
   return list.slice(0, 4);
 }
 function gotoView(v) { S.view = v; renderView(); }
@@ -206,7 +208,7 @@ function vJobs() {
     <div class="card">
       <div class="card-titel">岗位池 <span class="badge blue">${S.jobs.length} 条</span></div>
       <div class="card-sub">必修六字段：来源平台、公司、岗位名、城市、岗位链接、JD 全文；缺字段或重复岗位自动拒绝入池。</div>
-      <div class="toolbar">${fbtn("all", "全部")} ${fbtn("matched", "≥70 待确认")} ${fbtn("discard", "丢弃/硬过滤")} ${fbtn("blacklisted", "黑名单")} <div class="grow"></div><button class="btn sm" onclick="scoreAll()">↻ 按当前 profilee 重评全部</button></div>
+      <div class="toolbar">${fbtn("all", "全部")} ${fbtn("matched", "≥70 待确认")} ${fbtn("discard", "丢弃/硬过滤")} ${fbtn("blacklisted", "黑名单")} <div class="grow"></div><button class="btn sm" onclick="scoreAll()">↻ 按当前 profile 重评全部</button></div>
       ${items.length ? items.map(jobCard).join("") : `<div class="emptey"><div class="big">▤</div>岗位池为空。展开下方表单手动添加，或批量导入 CSV。</div>`}
     </div>
     <details class="card" ${S.jobs.length ? "" : "open"}>
@@ -220,7 +222,7 @@ function vJobs() {
         <div class="field"><label>岗位链接 job_url *</label><input class="input" id="f-url" placeholder="https://…"></div>
         <div class="field span2"><label>JD 全文 jd_text *（打分输入，不得为空）</label><textarea class="input" id="f-jd" placeholder="粘贴岗位职责 / 任职要求全文"></textarea></div>
       </div>
-      <div class="form-actions"><button class="btn primary" onclick="addJob(event)">入池并评分</button><span class="small muted">入池后立即按 profilee 8 维等权打分；≥70 自动进入 H1 待确认（不投递）</span></div>
+      <div class="form-actions"><button class="btn primary" onclick="addJob(event)">入池并评分</button><span class="small muted">入池后立即按 profile 8 维等权打分；≥70 自动进入 H1 待确认（不投递）</span></div>
       <div class="field" style="margin-top:16px"><label>CSV 批量导入（表头支持中英文：source_platform, company, title, city, salary_range, job_url, jd_text）</label><textarea class="input" id="csv-jobs" placeholder="source_platform,company,title,city,salary_range,job_url,jd_text&#10;官网,某某公司,前端开发工程师,上海,15-25K,https://…,岗位职责全文…"></textarea></div>
       <div class="form-actions"><button class="btn" onclick="importJobsCsv()">导入 CSV</button><span class="small muted">重复岗位按 公司+岗位名+城市 与 JD 指纹去重，只保留 1 条</span></div>
     </details>`;
@@ -256,7 +258,7 @@ async function importJobsCsv() {
   catch (e) { tost(e.message, "bad"); }
 }
 async function scoreAll() { try { const r = await postApi("/api/jobs/score-all", {}); tost(`已重评 ${r.total} 个岗位`, "ok"); await refreshAll(); } catch (e) { tost(e.message, "bad"); } }
-async function rescoring(id) { try { await postApi("/api/jobs/score-all", {}); tost("已按当前 profilee 重评", "ok"); await refreshAll(); } catch (e) { tost(e.message, "bad"); } }
+async function rescoring(id) { try { await postApi("/api/jobs/score-all", {}); tost("已按当前 profile 重评", "ok"); await refreshAll(); } catch (e) { tost(e.message, "bad"); } }
 
 /* ------------- H1 待确认 ------------- */
 function vH1() {
@@ -384,7 +386,7 @@ function vOpt() {
       <div class="card-sub">${c.total || 0} 条 · 已写结论 ${c.closed || 0} 条。每次尽量只改一个变量；结论未验证前不把改动写成收益；不得触碰 get_jobs / form-pilot 源码。</div>
       ${S.opts.length ? S.opts.map(o => `<div class="list-row" style="align-items:flex-start"><div class="list-main">
           <div class="list-titel">#${o.id} · ${esc(o.phenomenon)} ${o.conclusion ? badge(o.conclusion, o.conclusion === "回滚" ? "warn" : "ok") : badge("待结论", "gray")}</div>
-          <div class="list-sub">假设：${esc(o.hypothesis || "—")} · 改动：${esc(o.change_desc || "—")} · 落点：${esc(o.chainge_target || "—")} · 生效日：${esc(o.effective_date || "—")}</div>
+          <div class="list-sub">假设：${esc(o.hypothesis || "—")} · 改动：${esc(o.change_desc || "—")} · 落点：${esc(o.change_target || "—")} · 生效日：${esc(o.effective_date || "—")}</div>
           <div class="list-sub">结果：${esc(o.result || "—")}</div>
           ${!o.conclusion ? `<div class="toolbar" style="margin-top:8px;margin-bottom:0"><input class="input" style="flex:1" id="res-${o.id}" placeholder="下对比结果 result"><select class="input" style="width:122px" id="con-${o.id}"><option value="继续观察">继续观察</option><option value="保留">保留</option><option value="回滚">回滚</option></select><button class="btn sm primary" onclick="closeOpt(${o.id})">写结论</button></div>` : ""}
         </div></div>`).join("") : `<div class="emptey"><div class="big">◈</div>暂无优化项。每周复盘时把「感觉没效果」写成可复盘的实验。</div>`}
@@ -394,7 +396,7 @@ function vOpt() {
       <div class="form-grid" style="margin-top:10px">
         <div class="field span2"><label>现象 phenomenon *（必须带数据）</label><input class="input" id="o-pheno" placeholder="如：猎聘投递 40 个，回复 1 个"></div>
         <div class="field"><label>假设 hypothesis</label><input class="input" id="o-hypo"></div>
-        <div class="field"><label>落点 change_target</label><input class="input" id="o-target" placeholder="profilee.json.greting / boss_config.sayHi / M2 权重"></div>
+        <div class="field"><label>落点 change_target</label><input class="input" id="o-target" placeholder="profile.json.greting / boss_config.sayHi / M2 权重"></div>
         <div class="field span2"><label>改了什么 change_desc</label><input class="input" id="o-desc"></div>
         <div class="field"><label>生效日 effective_date</label><input class="input" id="o-date" value="${esc(now().slice(0, 10))}"></div>
         <div class="field"><label>结论 conclusion（可留空=继续观察）</label><select class="input" id="o-con"><option value="">留空（待下周结果）</option><option value="继续观察">继续观察</option><option value="保留">保留</option><option value="回滚">回滚</option></select></div>
@@ -402,19 +404,19 @@ function vOpt() {
       <div class="form-actions"><button class="btn primary" onclick="addOpt()">记录优化项</button></div>
     </div>`;
 }
-async function addOpt() { try { await postApi("/api/opts", { phenomenon: $("o-pheno").value, hypothis: $("o-hypo").value, change_desc: $("o-desc").value, change_target: $("o-target").value, effective_date: $("o-date").value, conclusion: $("o-con").value }); tost("已记录优化项", "ok"); await refreshAll(); } catch (e) { tost(e.message, "bad"); } }
+async function addOpt() { try { await postApi("/api/opts", { phenomenon: $("o-pheno").value, hypothesis: $("o-hypo").value, change_desc: $("o-desc").value, change_target: $("o-target").value, effective_date: $("o-date").value, conclusion: $("o-con").value }); tost("已记录优化项", "ok"); await refreshAll(); } catch (e) { tost(e.message, "bad"); } }
 async function closeOpt(id) { try { await postApi(`/api/opts/${id}`, { result: $("res-" + id).value, conclusion: $("con-" + id).value }); tost("已写入结论", "ok"); await refreshAll(); } catch (e) { tost(e.message, "bad"); } }
 
 /* ------------- 同步中心 ------------- */
 function vSync() {
-  const p = S.profilee || {}; const logs = S.syncLogs || [];
+  const p = S.profile || {}; const logs = S.syncLogs || [];
   return `<div class="grid g-2">
       <div class="card">
-        <div class="card-titel">M0 单一事实源 · profilee.json</div>
+        <div class="card-titel">M0 单一事实源 · profile.json</div>
         <div class="card-sub">改一处 → 三个生成器 → 两端一致 ≤2 分钟（G8）</div>
         <div class="profile-box">
           <div class="kv">
-            <div class="k">文件</div><div class="mono">${esc(p.path || "data/profilee.json")}</div>
+            <div class="k">文件</div><div class="mono">${esc(p.path || "data/profile.json")}</div>
             <div class="k">状态</div><div>${p.valid ? badge("合法 JSON", "ok") : badge("需初始化", "warn")}</div>
             <div class="k">内容版本</div><div class="mono">${esc(p.version || "—")}</div>
             <div class="k">姓名 / 联系方式</div><div>${esc(p.name || "未填")} · ${p.has_contact ? "已有联系信息" : "未填联系方式"}</div>
@@ -424,7 +426,7 @@ function vSync() {
             <div class="k">高敏字段</div><div>${p.has_sensitive ? badge("含 S3 · 只进 form-pilot", "ok") : badge("无 S3 数据", "gray")}</div>
           </div>
         </div>
-        <div class="small muted" style="margin-top:10px">隐私红线：profilee.json 本地保存并加入 .gitignore；S3（家庭/证件号/户籍/档案）只进 form-pilot；S2（手机/邮箱/微信/地址）不写入 get_jobs；只有 S1（intro / greting / 意愿）可分发给两端。</div>
+        <div class="small muted" style="margin-top:10px">隐私红线：profile.json 本地保存并加入 .gitignore；S3（家庭/证件号/户籍/档案）只进 form-pilot；S2（手机/邮箱/微信/地址）不写入 get_jobs；只有 S1（intro / greting / 意愿）可分发给两端。</div>
       </div>
       <div class="card">
         <div class="card-titel">三个生成器（只生成 + 导入，不改两端源码）</div>
@@ -438,7 +440,7 @@ function vSync() {
     </div>
     <div class="card" style="margin-top:16px">
       <div class="card-titel">sync_log 同步留痕</div>
-      ${logs.length ? `<div class="table-wrap"><table class="tbl"><tr><th>时间</th><th>脚本</th><th>目标</th><th>状态</th><th>profilee 版本</th><th>备注</th></tr>${logs.slice(0, 20).map(l => `<tr><td class="small">${esc(l.ts)}</td><td class="mono">${esc(l.script)}</td><td>${esc(l.target)}</td><td>${badge(l.status, l.status === "成功" || l.status === "已生成" || l.status === "dry-run" ? "ok" : "bad")}</td><td class="mono">${esc(l.profilee_version)}</td><td class="small">${esc(l.note || "")}${l.backup_path ? "<br>备份：" + esc(l.backup_path) : ""}</td></tr>`).join("")}</table></div>` : `<div class="emptey">尚无同步记录。先生成一份 form-pilot 备份或简历。</div>`}
+      ${logs.length ? `<div class="table-wrap"><table class="tbl"><tr><th>时间</th><th>脚本</th><th>目标</th><th>状态</th><th>profile 版本</th><th>备注</th></tr>${logs.slice(0, 20).map(l => `<tr><td class="small">${esc(l.ts)}</td><td class="mono">${esc(l.script)}</td><td>${esc(l.target)}</td><td>${badge(l.status, l.status === "成功" || l.status === "已生成" || l.status === "dry-run" ? "ok" : "bad")}</td><td class="mono">${esc(l.profile_version)}</td><td class="small">${esc(l.note || "")}${l.backup_path ? "<br>备份：" + esc(l.backup_path) : ""}</td></tr>`).join("")}</table></div>` : `<div class="emptey">尚无同步记录。先生成一份 form-pilot 备份或简历。</div>`}
     </div>`;
 }
 async function runSync(target, dry) {
@@ -482,6 +484,44 @@ function vBlack() {
 async function addBlack() { try { await postApi("/api/blacklist", { type: $("b-type").value, value: $("b-value").value, reason: $("b-reason").value }); tost("已加入黑名单", "ok"); await refreshAll(); } catch (e) { tost(e.message, "bad"); } }
 async function removeBlack(type, value) { try { await postApi("/api/blacklist/remove", { type, value }); tost("已移除", "ok"); await refreshAll(); } catch (e) { tost(e.message, "bad"); } }
 
+/* ------------- 设置与配置 ------------- */
+function vSettings() {
+  const raw = S.profileRaw || {}; const p = S.profile || {}; const w = raw.weights || {};
+  const dimTxt = Object.entries(w.weights || {}).filter(x => x[0] !== "experience").map(([k, v]) => `${esc(k)} = ${v}`).join(" · ");
+  return `<div class="grid g-2">
+    <div class="card"><div class="card-titel">个人资料 profile.json（单一事实源）</div>
+      <div class="card-sub">本地文件：${esc(raw.path || "data/profile.json")} · 当前版本 <span class="mono">${esc(p.version || "—")}</span> · ${p.valid ? "JSON 合法" : "需填写"}</div>
+      <div class="field"><label>直接编辑 JSON（保存前自动备份旧文件到 backups/profile-时间戳.json.bak）</label>
+        <textarea class="input" id="set-profile-text" style="min-height:420px;font-family:Console,monotype;font-size:12px">${esc(raw.text || "{}")}</textarea></div>
+      <div class="form-actions"><button class="btn primary" onclick="saveProfile(event)">保存 profile.json</button>
+        <button class="btn" onclick="resetProfileText()">放弃修改并重载</button>
+        <span class="small muted">修改后请到“知识库同步”重新生成，再按需重评岗位。</span></div>
+    </div>
+    <div class="card"><div class="card-titel">评分权重与运行配置</div>
+      <div class="card-sub">M2 首版 8 维等权 · 阈值 ${esc(w.threshold || 70)} 分进 H1待确认</div>
+      <div class="profil-box"><div class="kv">
+        <div class="k">权重文件</div><div class="mono">config/scoring_weights.json</div>
+        <div class="k">当前权重</div><div class="small">${dimTxt}</div>
+        <div class="k">修改方法</div><div class="small">编辑该 JSON 后保存，回总览或岗位池执行“按当前 profile 重评全部”。</div>
+      </div></div>
+      <div class="section-h"><h3>数据与隐私</h3></div>
+      <div class="kv">
+        <div class="k">资料模板</div><div class="mono">${esc(raw.template || "config/profile.template.json")}</div>
+        <div class="k">虚构示例</div><div class="mono">${esc(raw.example || "config/profile.example.json")}</div>
+        <div class="k">数据库</div><div class="mono">data/job_finder.db（本地 SQLite）</div>
+        <div class="k">运行服务</div><div>http://127.0.0.1:8765 · 只绑定本机 · 版本 0.1.2</div>
+        <div class="k">桌面启动</div><div>桌面 Job_finder.exe 双击启动并打开浏览器控制台</div>
+        <div class="k">隐私红线</div><div class="small">S3（家庭/证件号/户籍/档案）只进 form-pilot；S2（手机/邮箱/微信/地址）不同步 get_jobs；S1 可同步两端。</div>
+      </div>
+      <div class="small muted" style="margin-top:10px">提示：当前个人资料若为空，可先把 config/profile.example.json 的虚构示例结构参考后填入你的真实信息；不要把 profile.json 提交到 Git。</div>
+    </div></div>`;
+}
+async function saveProfile(ev) {
+  if (ev) ev.preventDefault();
+  try { await postApi("/api/profile/raw", { text: $("set-profile-text").value }); tost("已保存 profile.json（旧文件已备份）", "ok"); await refreshAll(); }
+  catch (e) { tost(e.message, "bad"); }
+}
+function resetProfileText() { var raw = S.profileRaw || {}; var el = $("set-profile-text"); if (el) el.value = raw.text || "{}"; }
 /* ------------- 通用模态框 ------------- */
 let modalSubmit = null;
 function openModal(cfg) {
@@ -489,7 +529,7 @@ function openModal(cfg) {
   $("modalRoot").innerHTML = `<div class="modal-mask"><div class="modal"><h3>${esc(cfg.title)}</h3><div class="msub">${esc(cfg.sub || "")}</div><div id="modalBody">${cfg.body}</div><div class="mfoot"><button class="btn" onclick="JF.fastCloseModal()">取消</button><button class="btn primary" id="modalSubmitBtn">${esc(cfg.submitText || "确定")}</button></div></div></div>`;
   $("modalSubmitBtn").addEventListener("click", async () => {
     const btn = $("modalSubmitBtn"); if (btn.disabled) return; btn.disabled = true; btn.textContent = "处理中…";
-    try { await modalSubmit(); } catch (e) { tost(e.message, "bad"); btn.disabled = false; btn.textContent = cfg.submitText || "确定"; }
+  try { await modalSubmit(); } catch (e) { tost(e.message, "bad"); btn.disabled = false; btn.textContent = cfg.submitText || "确定"; }
   });
 }
 function closeModal() { modalSubmit = null; $("modalRoot").innerHTML = ""; }
@@ -502,7 +542,7 @@ function OpsTest(o) { return false; }
 function Ops() {}
 function gotoView(v) { S.view = v; renderView(); }
 window.gotoView = gotoView;
-window.setJobFilter = setJobFilter; window.addJob = addJob; window.importJobsCsv = importJobsCsv; window.scoreAll = scoreAll; window.rescoring = rescoring; window.confirmH1 = confirmH1; window.updateH1Bar = updateH1Bar; window.appModal = appModal; window.addDl = addDl; window.importDlCsv = importDlCsv; window.removeDl = removeDl; window.markReviewed = markReviewed; window.addOpt = addOpt; window.closeOpt = closeOpt; window.runSync = runSync; window.addEvent = addEvent; window.addBlack = addBlack; window.removeBlack = removeBlack; window.closeModal = closeModal;
+window.setJobFilter = setJobFilter; window.addJob = addJob; window.importJobsCsv = importJobsCsv; window.scoreAll = scoreAll; window.rescoring = rescoring; window.confirmH1 = confirmH1; window.updateH1Bar = updateH1Bar; window.appModal = appModal; window.addDl = addDl; window.importDlCsv = importDlCsv; window.removeDl = removeDl; window.markReviewed = markReviewed; window.addOpt = addOpt; window.closeOpt = closeOpt; window.runSync = runSync; window.addEvent = addEvent; window.addBlack = addBlack; window.removeBlack = removeBlack; window.closeModal = closeModal; window.saveProfile = saveProfile; window.resetProfileText = resetProfileText;
 
 $("nav").addEventListener("click", (e) => { const b = e.target.closest ? e.target.closest(".nav-item") : null; if (!b) return; S.view = b.dataset.view; renderView(); });
 $("btnRefresh").addEventListener("click", () => { refreshAll(); });

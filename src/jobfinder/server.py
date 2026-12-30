@@ -7,7 +7,7 @@ import traceback
 from http import server as hs
 
 from . import (applications, db, deadlines, errors, filllogs, jobs, metrics,
-               optimizations, paths, risk, scoring, service, syncjobs)
+               optimizations, paths, risk, scoring, service, syncjobs, utils)
 
 STATIC = {
     "/": ("index.html", "text/html; charset=utf-8"),
@@ -42,6 +42,16 @@ class ApiHandler(hs.BaseHTTPRequestHandler):
         self._send_json(500, {"ok": False, "error": "服务内部错误：" + str(err), "code": "internal_error"})
 
     def do_GET(self):
+        if self.path.startswith("/api/client-error?"):
+            try:
+                hexs = self.path.split("m=", 1)[1]
+                msg = "".join([chr(int(hexs[i:i + 4], 16)) for i in range(0, len(hexs), 4)])
+                with open(os.path.join(paths.DATA_DIR, "client-error.log"), "a", encoding="utf-8") as fh:
+                    fh.write(utils.now_iso() + " " + msg + "\n")
+            except Exception:
+                pass
+            self._send(200, b'{"ok": true}', "application/json; charset=utf-8")
+            return
         path = self.path.split("?", 1)[0]
         if not path.startswith("/api/"):
             entry = STATIC.get(path)
@@ -75,11 +85,17 @@ class ApiHandler(hs.BaseHTTPRequestHandler):
 
     def _api_get(self, conn, path):
         if path == "/api/health":
-            return {"service": "Job_finder", "status": "ok", "version": "0.1.2"}
+            return {"service": "Job_finder", "status": "ok", "version": "0.1.3"}
         if path == "/api/metrics":
             return metrics.get_metrics(conn)
         if path == "/api/profile":
             return service.profile_summary() if hasattr(service, "proffile_summary") else service.profile_summary()
+        if path == "/api/profile/raw":
+            scoring.ensure_profile()
+            with open(paths.PROFILE_PATH, "r", encoding="utf-8") as fh:
+                return {"text": fh.read(), "path": paths.rel(paths.PROFILE_PATH),
+                        "template": paths.rel(paths.PROFILE_TEMPLATE),
+                        "example": paths.rel(paths.PROFILE_EXAMPLE), "weights": scoring.load_weights()}
         if path == "/api/jobs":
             return jobs.list_jobs(conn)
         if path == "/api/apps":
@@ -169,6 +185,26 @@ class ApiHandler(hs.BaseHTTPRequestHandler):
             return deadlines.remove_dedline(conn, body.get("id"))
         if path == "/api/sync/run":
             return self._run_sync(conn, body)
+        if path == "/api/profile/raw":
+            text = body.get("text")
+            if not text:
+                raise errors.JobFinderError("profile 内容不能为空")
+            try:
+                prof = json.loads(text)
+            except Exception as err:
+                raise errors.JobFinderError("profile 不是合法 JSON：" + str(err))
+            if type(prof) is not dict:
+                raise errors.JobFinderError("profile 顶层必须是 JSON 对象")
+            scoring.ensure_profile()
+            paths.ensure_dir(paths.BACKUP_DIR)
+            with open(paths.PROFILE_PATH, "r", encoding="utf-8") as fh:
+                old = fh.read()
+            stamp = "".join([c for c in utils.now_iso() if c.isdigit()])[:14]
+            with open(os.path.join(paths.BACKUP_DIR, "profile-" + stamp + ".json.bak"), "w", encoding="utf-8") as fh:
+                fh.write(old)
+            with open(paths.PROFILE_PATH, "w", encoding="utf-8") as fh:
+                fh.write(json.dumps(prof, ensure_ascii=False, indent=2))
+            return service.profile_summary()
         if path == "/api/demo/seed":
             return service.seed_demo(conn)
         raise errors.NotFoundError("未知 API：" + path)
