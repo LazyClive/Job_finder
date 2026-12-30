@@ -87,7 +87,7 @@ class ApiHandler(hs.BaseHTTPRequestHandler):
 
     def _api_get(self, conn, path):
         if path == "/api/health":
-            return {"service": "Job_finder", "status": "ok", "version": "0.1.5"}
+            return {"service": "Job_finder", "status": "ok", "version": "0.1.6"}
         if path == "/api/metrics":
             return metrics.get_metrics(conn)
         if path == "/api/profile":

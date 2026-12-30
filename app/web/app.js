@@ -511,7 +511,7 @@ function vSettings() {
         <div class="k">资料模板</div><div class="mono">${esc(raw.template || "config/profile.template.json")}</div>
         <div class="k">虚构示例</div><div class="mono">${esc(raw.example || "config/profile.example.json")}</div>
         <div class="k">数据库</div><div class="mono">data/job_finder.db（本地 SQLite）</div>
-        <div class="k">运行服务</div><div>http://127.0.0.1:8765 · 只绑定本机 · 版本 0.1.5</div>
+        <div class="k">运行服务</div><div>http://127.0.0.1:8765 · 只绑定本机 · 版本 0.1.6</div>
         <div class="k">桌面启动</div><div>桌面 Job_finder.exe 双击启动并打开浏览器控制台</div>
         <div class="k">隐私红线</div><div class="small">S3（家庭/证件号/户籍/档案）只进 form-pilot；S2（手机/邮箱/微信/地址）不同步 get_jobs；S1 可同步两端。</div>
       </div>
@@ -530,7 +530,7 @@ function platformSettingsHtml() {
   const gj = pf.get_jobs || {};
   const head = `<div class="card" style="margin-top:16px"><div class="card-titel">平台账号与简历配置 · BOSS直聘 / 猎聘</div>
     <div class="card-sub">只保存非密配置；账号登录状态与 Cookie 只留在本机 get_jobs。不要在此填写密码、短信验证码或 Cookie。</div>
-    <div class="${gj.ready ? "risk-banner" : "risk-banner paused"}"><div class="ico">⚙</div><div><b>${gj.ready ? "get_jobs 已初始化，可启动服务" : "get_jobs 尚未初始化（缺 db/getjobs.db）"}</b>${esc(gj.note || "")}<br>源码目录：<span class="mono">${esc(gj.root || "")}</span> · 本机状态：${gj.ready ? "就绪（gradlew.bat + getjobs.db 存在）" : "需先从 get_jobs 官方 Release 取得 getjobs.db 模板并放到 db/getjobs.db，之后由桌面 EXE 一键启动时自动拉起 get_jobs"}</div></div>
+    <div class="${gj.ready ? "risk-banner" : "risk-banner paused"}"><div class="ico">⚙</div><div><b>${gj.ready ? "get_jobs 已初始化，可启动服务" : "get_jobs 尚未初始化（缺 db/getjobs.db）"}</b>${esc(gj.note || "")}<br>源码目录：<span class="mono">${esc(gj.root || "")}</span> · 本机状态：${gj.ready ? "就绪（gradlew.bat + getjobs.db 存在）" : "需先从 get_jobs 官方 Release 取得 getjobs.db 模板并放到 db/getjobs.db，再手动启动 get_jobs（gradlew.bat bootRun）；当前桌面 EXE 只一键启动 Job_finder 控制台"}</div></div>
   </div>`;
   const cards = (pf.platforms || []).map((c, i) => `<div class="card" style="margin-top:14px">
     <div class="card-titel">${esc(c.platform === "BOSS" ? "BOSS直聘" : "猎聘")} ${c.enabed ? badge("已启用", "ok") : badge("未启用", "gray")} ${c.platform === "猎聘" ? badge("仅微信扫码 · 需绑定微信", "blue") : badge("手机扫码登录", "blue")}</div>
@@ -538,8 +538,8 @@ function platformSettingsHtml() {
     <div class="form-grid">
       <div class="field"><label><input type="checkbox" id="pf-${i}-enabled" ${c.enabed ? "checked" : ""}> 启用该平台（默认不投递；启用也需 H1 勾选确认）</label></div>
       <div class="field"><label>每日上限 daily_cap（0–${c.max_cap || c.daily_cap}）</label><input class="input" id="pf-${i}-cap" type="number" min="0" max="${c.max_cap || c.daily_cap}" value="${esc(c.daily_cap)}"></div>
-      <div class="field"><label>搜索关键词 keywords（逗号分隔，写入 get_jobs boss_config.keywords）</label><input class="input" id="pf-${i}-keywords" value="${esc(c.keywords || "")}" placeholder="例如：前端开发, TypeScript"></div>
-      <div class="field"><label>目标城市 city（参考/展示；get_jobs 城市代码在它自己的面板确认）</label><input class="input" id="pf-${i}-city" value="${esc(c.city || "")}" placeholder="上海 / 杭州"></div>
+      <div class="field"><label>搜索关键词 keywords（逗号分隔；BOSS → boss_config.keywords，猎聘 → liepin_config.keywords）</label><input class="input" id="pf-${i}-keywords" value="${esc(c.keywords || "")}" placeholder="例如：前端开发, TypeScript"></div>
+      <div class="field"><label>目标城市 city（逗号分隔可填多个；get_jobs 原生单选，同步时写入第一个城市，其余城市在 get_jobs 面板切换）</label><input class="input" id="pf-${i}-city" value="${esc(c.city || "")}" placeholder="上海 / 杭州"></div>
       <div class="field span2"><label>账号备注 account_note（例如平台账号昵称/绑定状态；不得写密码/Cookie）</label><input class="input" id="pf-${i}-note" value="${esc(c.account_note || "")}" placeholder="如：已绑定微信 / 用于手动确认账号"></div>
       <div class="field"><label><input type="checkbox" id="pf-${i}-allowrepeat" ${c.allow_repeat_chat ? "checked" : ""}> 允许对已沟通 HR 再次打招呼（默认关闭，开启增加举报风险）</label></div>
       ${c.platform === "BOSS" ? `<div class="field"><label><input type="checkbox" id="pf-${i}-sendimg" ${c.send_img_resume ? "checked" : ""}> 打招呼后附送图片简历 sendImgResume（需已上传 resumé.jpg 图片）</label></div>` : `<div class="field"><span class="tag gray">猎聘不附送图片简历</span></div>`}
@@ -550,7 +550,7 @@ function platformSettingsHtml() {
       ${c.platform === "BOSS" ? `<div class="field span2"><label>选择并上传图片简历（JPG / PNG，≤10 MiB；统一保存为 get_jobs 期望的 resumé.jpg）</label>
         <div style="display:flex;gap:8px;align-items:center"><input type="file" id="pf-${i}-image-file" accept="image/jpeg,image/png,.jpg,.jpeg,.png" style="flex:1"><button class="btn sm" onclick="uploadResume(${i},'image')">上传图片简历</button></div></div>` : ""}
     </div>
-    <div class="form-actions"><button class="btn primary" onclick="savePlatform(${i})">保存 ${esc(c.platform)} 配置</button><span class="small muted">保存后到「知识库同步」执行 get_jobs 预检/写入，才会把关键词/附件简历开关等同步到 get_jobs 配置。</span></div>
+    <div class="form-actions"><button class="btn primary" onclick="savePlatform(${i})">保存 ${esc(c.platform)} 配置</button><span class="small muted">保存后到「知识库同步」执行 get_jobs 预检/写入，才会把关键词、城市（首个）与附件简历开关同步到 get_jobs 配置。</span></div>
   </div>`).join("");
   return head + cards + "</div>";
 }

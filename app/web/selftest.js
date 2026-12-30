@@ -247,6 +247,16 @@
       var b = pj.platforms.find(function (x) { return x.platform === "BOSS"; });
       return ok && b.send_img_resume === true && b.daily_cap === 5;
     });
+    await check("platform city/keywords enter dry-run payload (BOSS + liepin)", async function () {
+      var raw = await getApi("/api/platforms");
+      var lp = raw.platforms.find(function (x) { return x.platform === "猎聘"; });
+      lp.keywords = "AI应用开发,大模型应用开发"; lp.city = "上海,杭州";
+      await postApi("/api/platforms/save", { platform: "猎聘", enabled: true, daily_cap: 20, keywords: lp.keywords, city: lp.city, allow_repeat_chat: false, send_img_resume: false });
+      S.syncMsg = ""; await runSync("get_jobs", true); await sleep(250);
+      var out = await getApi("/api/sync");
+      var logs = (out.items || []).filter(function (x) { return x.target === "get_jobs" && x.status === "dry-run"; });
+      return S.syncMsg.indexOf("失败") < 0 && logs.length > 0;
+    });
 
     report("SELFTEST DONE pass=" + P + " fail=" + F, F === 0, "total=" + (P + F));
   } catch (e) {

@@ -205,6 +205,20 @@ def test_sync():
     check("§6 敏感字段 S2/S3 不同步 get_jobs", not any(v and v in blob for v in sens))
     check("§6 get_jobs payload 只含 intro/greeting/薪资/黑名单", payload["ai"]["introduce"] == PROF["intro"] and payload["boss_config"]["sayHi"] == PROF["greeting"] and len(payload["boss_blacklist"]) == 2)
     check("§6 sayHi 非空兜底 + allowRepeatChat 关闭", bool(payload["boss_config"]["sayHi"]) and payload["boss_config"]["allowRepeatChat"] == 0)
+    p2 = syncjobs.build_getjobs_payload(PROF, [], {"keywords": "AI产品开发,Python", "city": "杭州,上海,苏州",
+                                                  "send_img_resume": 1, "allow_repeat_chat": 0})
+    check("platform keywords/city enter BOSS payload",
+          p2["boss_config"].get("keywords") == "AI产品开发,Python" and p2["boss_config"].get("cityCode") == "杭州"
+          and p2["boss_config"].get("sendImgResume") == 1)
+    from jobfinder import platforms
+    platforms.save_platform(conn, {"platform": "BOSS", "keywords": "AI产品开发", "city": "杭州,上海"})
+    platforms.save_platform(conn, {"platform": "猎聘", "keywords": "AI应用开发", "city": "上海,杭州"})
+    syncjobs.gen_getjobs(conn, dry_run=True)
+    with open(os.path.join(paths.OUT_DIR, "getjobs-sync.json"), "r", encoding="utf-8") as fh:
+        gj_out = json.loads(fh.read())
+    check("dry-run payload includes BOSS city + liepin config",
+          gj_out.get("boss_config", {}).get("cityCode") == "杭州"
+          and gj_out.get("liepin_config") == {"keywords": "AI应用开发", "city": "上海"})
     # sensitive guard: real temporary profile file with phone inside greting
     blocked = False
     with open(paths.PROFILE_PATH, "r", encoding="utf-8") as fh:

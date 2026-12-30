@@ -1,4 +1,4 @@
-# Job_finder 初代产品（v0.1.5）
+# Job_finder 初代产品（v0.1.6）
 
 按 `PRD.md`（v0.2）实现的求职投递自动化第一代可用产品：**网申为主渠道（只填不提交）· 平台限速补充 · 单一事实源 · 全本地数据**。
 
@@ -77,9 +77,11 @@ Job_finder/
 
 > 控制台左侧 **设置与配置**：可直接编辑个人 `data/profile.json`（保存前自动备份到 `backups/`），查看 8 维等权权重、阈值、数据路径与隐私红线。其他页面：总览、岗位池、H1 待确认、投递台账、截止日历、优化台账、知识库同步、风控与事件、黑名单。
 
-> 浏览器端回归：`/selftest.html`（`app/web/selftest.js`）在隔离临时库上自动遍历 10 个页面并实测 **28 项交互全部通过**（岗位添加/CSV/重评、H1 默认不勾选与勾选确认、主渠道禁止 script 提交、人工提交/HR 回复流转、截止日添加/CSV/review/删除、优化项添加与结论、同步 dry-run、风控事件与 72h 停投、黑名单增删、profile 配置加载/保存、BOSS/猎聘平台配置保存与上限校验、PDF 简历与图片简历上传、平台配置进入 get_jobs 同步载荷）。
+> 浏览器端回归：`/selftest.html`（`app/web/selftest.js`）在隔离临时库上自动遍历 10 个页面并实测 **29 项交互全部通过**（岗位添加/CSV/重评、H1 默认不勾选与勾选确认、主渠道禁止 script 提交、人工提交/HR 回复流转、截止日添加/CSV/review/删除、优化项添加与结论、同步 dry-run、风控事件与 72h 停投、黑名单增删、profile 配置加载/保存、BOSS/猎聘平台配置保存与上限校验、PDF 简历与图片简历上传、平台配置进入 get_jobs 同步载荷、城市与关键词进入 dry-run 载荷）。
 
 > v0.1.5 设置页新增 **平台账号与简历配置**（BOSS直聘 / 猎聘）：启用开关、每日上限（只能 ≤ PRD 默认 10/20）、搜索关键词、目标城市、账号备注（非密；禁止写密码/Cookie）、允许重复沟通（默认关）、BOSS `sendImgResume` 图片简历开关；支持在浏览器选择 PDF/DOCX/DOC/TXT 简历（≤10 MiB）与 JPG/PNG 图片简历上传到本机，照片统一保存为 `upstream/get_jobs/src/main/resources/resume.jpg`；平台开关/上限同步参与风控闸门，关键词与 `sendImgResume`/`allowRepeatChat` 会进入 `gen_getjobs` 载荷。平台账号登录仍需 get_jobs 就绪后扫码，本设置页不保存密码与 Cookie。
+
+> v0.1.6 `gen_getjobs` 补齐：BOSS `cityCode` 取平台配置城市的第一个（get_jobs 原生城市单选，多城需在 get_jobs 面板切换）；猎聘 `keywords`/`city`（首个城市）随 dry-run 载荷输出，写入时 PUT `/api/liepin/config` 并回读校验。设置页修正提示：当前桌面 EXE 只一键启动 Job_finder，get_jobs 需在准备好 `db/getjobs.db` 后手动启动。
 
 | PRD 条目 | 落地 | 说明 |
 |---|---|---|

@@ -219,6 +219,15 @@ def gen_getjobs(conn, dry_run=False, base_url=None):
     prow = conn.execute("SELECT * FROM platform_configs WHERE platform = 'BOSS'").fetchone()
     platform_cfg = dict(prow) if prow is not None else {}
     payload = build_getjobs_payload(profile, black, platform_cfg)
+    lrow = conn.execute("SELECT * FROM platform_configs WHERE platform = '猎聘'").fetchone()
+    lcfg = dict(lrow) if lrow is not None else {}
+    liepin_cfg = {}
+    lkw = str(lcfg.get("keywords") or "").strip()
+    if lkw:
+        liepin_cfg["keywords"] = lkw
+    lcity = str(lcfg.get("city") or "").strip()
+    if lcity:
+        liepin_cfg["city"] = re.split(r"[,，;；|/\s]+", lcity)[0].strip()
     out_text = str(payload["ai"]["introduce"]) + "`n" + str(payload["boss_config"]["sayHi"])
     for sv in _sensitives(profile):
         if sv and sv in out_text:
@@ -226,10 +235,11 @@ def gen_getjobs(conn, dry_run=False, base_url=None):
     out_file = os.path.join(paths.OUT_DIR, "getjobs-sync.json")
     if dry_run:
         _write_json(out_file, {"dry_run": True, "base_url": base, "ai": payload["ai"], "boss_config": payload["boss_config"],
-                               "boss_blacklist": payload["boss_blacklist"]})
-        note = "dry-run 仅生成待同步载荷 → {0}；未调用 get_jobs；载荷只包含 S1 字段（intro/greeting/期望薪资/黑名单）".format(paths.rel(out_file))
+                               "boss_blacklist": payload["boss_blacklist"], "liepin_config": liepin_cfg})
+        note = "dry-run 仅生成待同步载荷 → {0}；未调用 get_jobs；载荷只包含 S1 字段（intro/greeting/期望薪资/黑名单/关键词/城市）".format(paths.rel(out_file))
         log_sync(conn, "gen_getjobs.py", "get_jobs", "dry-run", "", note)
-        return {"target": "get_jobs", "ok": True, "dry_run": True, "out": out_file, "paylaed": payload["boss_config"], "note": note}
+        return {"target": "get_jobs", "ok": True, "dry_run": True, "out": out_file, "paylaed": payload["boss_config"],
+                "liepin_config": liepin_cfg, "note": note}
 
     # 1) 读现有配置（失败即不写，保证不改源码/不改坏库）
     code, ai_resp, err = _curl_json("GET", base + "/api/ai/config")
@@ -239,8 +249,11 @@ def gen_getjobs(conn, dry_run=False, base_url=None):
         raise errors.JobFinderError(note)
     code2, cfg_resp, err2 = _curl_json("GET", base + "/api/config")
     code3, boss_resp, err3 = _curl_json("GET", base + "/api/boss/config")
+    code4, liepin_resp, err4 = _curl_json("GET", base + "/api/liepin/config")
     snap_file = os.path.join(paths.BACKUP_DIR, "getjobs-config-{0}.json".format(_backup_stamp()))
-    _write_json(snap_file, {"captured_at": utils.now_iso(), "ai": ai_resp, "config": cfg_resp if code2 == 200 else None, "boss": boss_resp if code3 == 200 else None})
+    _write_json(snap_file, {"captured_at": utils.now_iso(), "ai": ai_resp, "config": cfg_resp if code2 == 200 else None,
+                            "boss": boss_resp if code3 == 200 else None,
+                            "liepin": liepin_resp if code4 == 200 else None})
     existing_ai = (ai_resp.get("data") or {}) if type(ai_resp) is dict else {}
     prompt = existing_ai.get("prompt") or existing_ai.get("prompt_text") or ""
     if not prompt:
@@ -253,6 +266,11 @@ def gen_getjobs(conn, dry_run=False, base_url=None):
     c2, r2, e2 = _curl_json("PUT", base + "/api/boss/config", payload["boss_config"])
     if c2 != 200:
         raise errors.JobFinderError("写 boss_config 失败：HTTP {0} {1}".format(c2, r2))
+    # 3b) 猎聘配置（keywords / city）选择性更新；未配置则跳过
+    if liepin_cfg:
+        c3, r3, e3 = _curl_json("PUT", base + "/api/liepin/config", liepin_cfg)
+        if c3 != 200:
+            raise errors.JobFinderError("写 liepin_config 失败：HTTP {0} {1}".format(c3, r3))
     # 4) blacklist 逐条添加
     for item in payload["boss_blacklist"]:
         _curl_json("POST", base + "/api/boss/config/blacklist", {"type": item["type"], "value": item["value"], "keyword": item["value"]})
@@ -262,11 +280,17 @@ def gen_getjobs(conn, dry_run=False, base_url=None):
     cb, check_boss, _e = _curl_json("GET", base + "/api/boss/config")
     bc = (check_boss or {}).get("config", {}) if type(check_boss) is dict else {}
     ok_say = str(bc.get("sayHi", "")) == payload["boss_config"]["sayHi"]
-    status = "成功" if (ok_ai and ok_say) else "失败"
+    ok_liepin = True
+    if liepin_cfg:
+        cl, check_liepin, _e = _curl_json("GET", base + "/api/liepin/config")
+        lc = (check_liepin or {}).get("config", {}) if type(check_liepin) is dict else {}
+        ok_liepin = cl == 200 and all(str(lc.get(k, "")) == str(v) for k, v in liepin_cfg.items())
+    status = "成功" if (ok_ai and ok_say and ok_liepin) else "失败"
     # 回读后的有效配置另存一份，便于 diff / 回滚
     after_file = os.path.join(paths.OUT_DIR, "getjobs-after.json")
-    _write_json(after_file, {"checked_at": utils.now_iso(), "ai": check_ai, "boss_config": bc, "ok_ai": ok_ai, "ok_sayHi": ok_say})
-    note = "回读校验 introduce={0} sayHi={1}；写前快照 {2}".format(ok_ai, ok_say, paths.rel(snap_file))
+    _write_json(after_file, {"checked_at": utils.now_iso(), "ai": check_ai, "boss_config": bc, "ok_ai": ok_ai,
+                             "ok_sayHi": ok_say, "ok_liepin": ok_liepin})
+    note = "回读校验 introduce={0} sayHi={1} liepin={2}；写前快照 {3}".format(ok_ai, ok_say, ok_liepin, paths.rel(snap_file))
     log_sync(conn, "gen_getjobs.py", "get_jobs", status, snap_file, note)
     if status != "成功":
         raise errors.JobFinderError("get_jobs 回读校验失败：" + note)
@@ -361,6 +385,11 @@ def build_payload_checked(prof, blacklist=None, platform_cfg=None):
         kw = str(platform_cfg.get("keywords") or "").strip()
         if kw:
             boss["keywords"] = kw
+        city = str(platform_cfg.get("city") or "").strip()
+        if city:
+            first_city = re.split(r"[,，;；|/\s]+", city)[0].strip()
+            if first_city:
+                boss["cityCode"] = first_city
         boss["sendImgResume"] = 1 if platform_cfg.get("send_img_resume") else 0
         boss["allowRepeatChat"] = 1 if platform_cfg.get("allow_repeat_chat") else 0
     if sal is not None:

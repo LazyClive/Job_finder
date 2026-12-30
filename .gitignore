@@ -3,6 +3,8 @@ data/profile.json
 data/*.db
 data/*.db-*
 data/formpilot-backup.json
+data/resume_base.*
+data/resume_base.*.bak
 data/getjobs.db
 data/cookies*
 out/formpilot-backup.json
