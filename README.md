@@ -1,4 +1,4 @@
-# Job_finder 初代产品（v0.1.0）
+# Job_finder 初代产品（v0.1.1）
 
 按 `PRD.md`（v0.2）实现的求职投递自动化第一代可用产品：**网申为主渠道（只填不提交）· 平台限速补充 · 单一事实源 · 全本地数据**。
 
@@ -7,6 +7,12 @@
 ---
 
 ## 1. 一键启动
+
+### 桌面一键启动（EXE）
+
+桌面上的 `Job_finder.exe` 双击即可：自动确保本地服务 `http://127.0.0.1:8765` 已启动，并打开默认浏览器控制台。EXE 由 PyInstaller 打包，源码在 `scripts/desktop_launcher.py`，构建脚本 `scripts/_build_exe.py`；构建产物在 `dist/Job_finder.exe`（已忽略，不随 Git 上传）。运行依赖本机 `C:\Python312\python.exe` 与 `D:\DeepSeek_harness\Job_finder` 项目目录。
+
+### 命令行启动
 
 要求：Windows + 本机已安装 Python 3.12（`C:\Python312\python.exe`，仅使用内建库：`os.path / json / sqlite3 / http.server`），无需 npm/pip。
 

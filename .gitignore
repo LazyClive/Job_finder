@@ -14,5 +14,8 @@ resume_versions/
 *.log
 __pycache__/
 .pnph-store/
+build/
+dist/
+_testtmp/
 upstream/get_jobs/db/getjobs.db
 upstream/get_jobs/*
