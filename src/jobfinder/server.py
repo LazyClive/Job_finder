@@ -14,6 +14,8 @@ STATIC = {
     "/index.html": ("index.html", "text/html; charset=utf-8"),
     "/app.js": ("app.js", "application/javascript; charset=utf-8"),
     "/style.css": ("style.css", "text/css; charset=utf-8"),
+    "/selftest.html": ("selftest.html", "text/html; charset=utf-8"),
+    "/selftest.js": ("selftest.js", "application/javascript; charset=utf-8"),
 }
 
 
@@ -85,7 +87,7 @@ class ApiHandler(hs.BaseHTTPRequestHandler):
 
     def _api_get(self, conn, path):
         if path == "/api/health":
-            return {"service": "Job_finder", "status": "ok", "version": "0.1.3"}
+            return {"service": "Job_finder", "status": "ok", "version": "0.1.4"}
         if path == "/api/metrics":
             return metrics.get_metrics(conn)
         if path == "/api/profile":

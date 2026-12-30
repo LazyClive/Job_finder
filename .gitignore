@@ -18,5 +18,6 @@ __pycache__/
 build/
 dist/
 _testtmp/
+_uitest*/
 upstream/get_jobs/db/getjobs.db
 upstream/get_jobs/*

@@ -43,8 +43,8 @@ async function postApi(url, body) {
 }
 function tost(msg, kind) {
   const el = $("toast"); if (!el) return;
-  el.className = "toast " + (kind || ""); el.textContent = msg; el.classList.add(kind || ""); el.classList.remove("hide");
-  clearTimeout(tost._t); tost._t = setTimeout(() => el.classList.add("hide"), 3600);
+  el.className = "toast" + (kind ? " " + kind : ""); el.textContent = msg; el.classList.remove("hide");
+  tost._t = setTimeout(() => el.classList.add("hide"), 3600);
 }
 async function reload() {
   try {
@@ -130,7 +130,8 @@ function renderView() {
   $("ptitel").textContent = meta[0]; $("psub").textContent = meta[1];
   $$(".nav-item").forEach(b => b.classList.toggle("active", b.dataset.view === S.view));
   const root = $("view");
-  const fn = ({ dashboard: vDashboard, jobs: vJobs, h1: vH1, apps: vApps, dedlines: vDedlines, optimizations: vOpt, sync: vSync, risk: vRisk, blacklist: vBlack, settings: vSettings }).get(S.view) || vDashboard;
+  const fns = { dashboard: vDashboard, jobs: vJobs, h1: vH1, apps: vApps, dedlines: vDedlines, optimizations: vOpt, sync: vSync, risk: vRisk, blacklist: vBlack, settings: vSettings };
+  const fn = fns[S.view] || vDashboard;
   root.innerHTML = fn();
 }
 
