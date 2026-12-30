@@ -212,6 +212,42 @@
       return S.profile.valid === true && S.profileRaw.text.length > 50 && $id("view").textContent.indexOf("评分权重") >= 0;
     });
 
+    // 11. 平台账号与简历配置（设置页）
+    await check("platform settings save BOSS", async function () {
+      gotoView("settings"); await sleep(200);
+      if (!S.platforms || !S.platforms.platforms || S.platforms.platforms.length !== 2) return false;
+      $id("pf-0-enabled").checked = true;
+      $id("pf-0-cap").value = "5"; $id("pf-0-keywords").value = "自测关键词"; $id("pf-0-city").value = "上海";
+      $id("pf-0-note").value = "已绑定自测账号"; $id("pf-0-allowrepeat").checked = false; $id("pf-0-sendimg").checked = true;
+      await savePlatform(0); await sleep(320);
+      var c = S.platforms.platforms.find(function (x) { return x.platform === "BOSS"; });
+      var ok = c && c.keywords === "自测关键词" && c.daily_cap === 5 && c.send_img_resume === true && c.enabed === true && c.account_note.length > 2;
+      report("platform save detail", ok, ok ? "" : JSON.stringify(c));
+      return ok;
+    });
+    await check("platform daily_cap limit enforced", async function () {
+      var msg = "";
+      try { await postApi("/api/platforms/save", { platform: "BOSS", daily_cap: 99 }); } catch (e) { msg = String(e.message || e); }
+      report("platform cap guard detail", msg.indexOf("允许范围") >= 0, msg);
+      return msg.indexOf("允许范围") >= 0;
+    });
+    await check("resume upload PDF + image", async function () {
+      var r1 = await postApi("/api/platforms/resume-upload", { kind: "resume", filename: "selftest.pdf", data_base64: "JVBERi0xLjQgc2VsZnRlc3QgcmVzdW1lIGNvbnRlbnQ=" });
+      var r2 = await postApi("/api/platforms/resume-upload", { kind: "image", filename: "selftest.jpg", data_base64: "/9j/4AAQSkZJRgAB/9k=" });
+      await refreshAll(); await sleep(200);
+      var c = S.platforms.platforms.find(function (x) { return x.platform === "BOSS"; });
+      var ok = r1.size === 32 && r2.size === 14 && c && c.resume_file && c.resume_file.exists && c.resume_file.size === 32 && c.resume_image_file && c.resume_image_file.exists && c.resume_image_file.size === 14;
+      report("resume upload detail", ok, "r1=" + (r1 && r1.path) + ":" + (r1 && r1.size) + " r2=" + (r2 && r2.path) + ":" + (r2 && r2.size) + " fileInfo=" + JSON.stringify([c && c.resume_file, c && c.resume_image_file]));
+      return ok;
+    });
+    await check("platform config feeds get_jobs dry-run payload", async function () {
+      S.syncMsg = ""; await runSync("get_jobs", true); await sleep(250);
+      var ok = S.syncMsg.indexOf("失败") < 0;
+      var pj = await getApi("/api/platforms");
+      var b = pj.platforms.find(function (x) { return x.platform === "BOSS"; });
+      return ok && b.send_img_resume === true && b.daily_cap === 5;
+    });
+
     report("SELFTEST DONE pass=" + P + " fail=" + F, F === 0, "total=" + (P + F));
   } catch (e) {
     report("SELFTEST CRASHED pass=" + P + " fail=" + F, false, String(e && e.message ? e.message : e));

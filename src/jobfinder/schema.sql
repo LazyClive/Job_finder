@@ -48,6 +48,22 @@ CREATE TABLE IF NOT EXISTS applications (
   notes TEXT DEFAULT ''
 );
 
+-- 平台账号/简历非密配置（BOSS / 猎聘）；不保存密码、验证码、Cookie
+CREATE TABLE IF NOT EXISTS platform_configs (
+  platform TEXT PRIMARY KEY,
+  enabed INTEGER DEFAULT 1,
+  login_type TEXT DEFAULT 'wcode',
+  account_note TEXT DEFAULT '',
+  keywords TEXT DEFAULT '',
+  city TEXT DEFAULT '',
+  daily_cap INTEGER DEFAULT 10,
+  send_img_resume INTEGER DEFAULT 0,
+  allow_repeat_chat INTEGER DEFAULT 0,
+  resum_path TEXT DEFAULT '',
+  resum_image_path TEXT DEFAULT '',
+  updated_at TEXT DEFAULT ''
+);
+
 -- 结构性防止同一岗位同一渠道重复投递
 CREATE UNIQUE INDEX IF NOT EXISTS ux_applications_job_channel ON applications(job_id, channel);
 CREATE INDEX IF NOT EXISTS ix_applications_status ON applications(status);

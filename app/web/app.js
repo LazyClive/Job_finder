@@ -89,6 +89,7 @@ async function reloadItems() {
   S.metrics = met; S.jobs = jobs; S.apps = apps; S.blacklist = bl;
   S.opts = opt.items; S.optClosure = opt.closure; S.dedlines = dls; S.events = evs.items; S.riskState = evs.state;
   S.syncLogs = sync.items; S.fills = fills.items; S.profile = prof;
+  S.platforms = await getApi("/api/platforms");
 }
 async function refreshAll() {
   try {
@@ -510,12 +511,12 @@ function vSettings() {
         <div class="k">资料模板</div><div class="mono">${esc(raw.template || "config/profile.template.json")}</div>
         <div class="k">虚构示例</div><div class="mono">${esc(raw.example || "config/profile.example.json")}</div>
         <div class="k">数据库</div><div class="mono">data/job_finder.db（本地 SQLite）</div>
-        <div class="k">运行服务</div><div>http://127.0.0.1:8765 · 只绑定本机 · 版本 0.1.2</div>
+        <div class="k">运行服务</div><div>http://127.0.0.1:8765 · 只绑定本机 · 版本 0.1.5</div>
         <div class="k">桌面启动</div><div>桌面 Job_finder.exe 双击启动并打开浏览器控制台</div>
         <div class="k">隐私红线</div><div class="small">S3（家庭/证件号/户籍/档案）只进 form-pilot；S2（手机/邮箱/微信/地址）不同步 get_jobs；S1 可同步两端。</div>
       </div>
       <div class="small muted" style="margin-top:10px">提示：当前个人资料若为空，可先把 config/profile.example.json 的虚构示例结构参考后填入你的真实信息；不要把 profile.json 提交到 Git。</div>
-    </div></div>`;
+    </div></div>${platformSettingsHtml()}`;
 }
 async function saveProfile(ev) {
   if (ev) ev.preventDefault();
@@ -523,6 +524,78 @@ async function saveProfile(ev) {
   catch (e) { tost(e.message, "bad"); }
 }
 function resetProfileText() { var raw = S.profileRaw || {}; var el = $("set-profile-text"); if (el) el.value = raw.text || "{}"; }
+
+function platformSettingsHtml() {
+  const pf = S.platforms || { platforms: [], get_jobs: {} };
+  const gj = pf.get_jobs || {};
+  const head = `<div class="card" style="margin-top:16px"><div class="card-titel">平台账号与简历配置 · BOSS直聘 / 猎聘</div>
+    <div class="card-sub">只保存非密配置；账号登录状态与 Cookie 只留在本机 get_jobs。不要在此填写密码、短信验证码或 Cookie。</div>
+    <div class="${gj.ready ? "risk-banner" : "risk-banner paused"}"><div class="ico">⚙</div><div><b>${gj.ready ? "get_jobs 已初始化，可启动服务" : "get_jobs 尚未初始化（缺 db/getjobs.db）"}</b>${esc(gj.note || "")}<br>源码目录：<span class="mono">${esc(gj.root || "")}</span> · 本机状态：${gj.ready ? "就绪（gradlew.bat + getjobs.db 存在）" : "需先从 get_jobs 官方 Release 取得 getjobs.db 模板并放到 db/getjobs.db，之后由桌面 EXE 一键启动时自动拉起 get_jobs"}</div></div>
+  </div>`;
+  const cards = (pf.platforms || []).map((c, i) => `<div class="card" style="margin-top:14px">
+    <div class="card-titel">${esc(c.platform === "BOSS" ? "BOSS直聘" : "猎聘")} ${c.enabed ? badge("已启用", "ok") : badge("未启用", "gray")} ${c.platform === "猎聘" ? badge("仅微信扫码 · 需绑定微信", "blue") : badge("手机扫码登录", "blue")}</div>
+    <div class="card-sub">${esc(c.login_note || "")} · 每日上限范围 0–${c.max_cap || c.daily_cap}（只能调低，不能调高）</div>
+    <div class="form-grid">
+      <div class="field"><label><input type="checkbox" id="pf-${i}-enabled" ${c.enabed ? "checked" : ""}> 启用该平台（默认不投递；启用也需 H1 勾选确认）</label></div>
+      <div class="field"><label>每日上限 daily_cap（0–${c.max_cap || c.daily_cap}）</label><input class="input" id="pf-${i}-cap" type="number" min="0" max="${c.max_cap || c.daily_cap}" value="${esc(c.daily_cap)}"></div>
+      <div class="field"><label>搜索关键词 keywords（逗号分隔，写入 get_jobs boss_config.keywords）</label><input class="input" id="pf-${i}-keywords" value="${esc(c.keywords || "")}" placeholder="例如：前端开发, TypeScript"></div>
+      <div class="field"><label>目标城市 city（参考/展示；get_jobs 城市代码在它自己的面板确认）</label><input class="input" id="pf-${i}-city" value="${esc(c.city || "")}" placeholder="上海 / 杭州"></div>
+      <div class="field span2"><label>账号备注 account_note（例如平台账号昵称/绑定状态；不得写密码/Cookie）</label><input class="input" id="pf-${i}-note" value="${esc(c.account_note || "")}" placeholder="如：已绑定微信 / 用于手动确认账号"></div>
+      <div class="field"><label><input type="checkbox" id="pf-${i}-allowrepeat" ${c.allow_repeat_chat ? "checked" : ""}> 允许对已沟通 HR 再次打招呼（默认关闭，开启增加举报风险）</label></div>
+      ${c.platform === "BOSS" ? `<div class="field"><label><input type="checkbox" id="pf-${i}-sendimg" ${c.send_img_resume ? "checked" : ""}> 打招呼后附送图片简历 sendImgResume（需已上传 resumé.jpg 图片）</label></div>` : `<div class="field"><span class="tag gray">猎聘不附送图片简历</span></div>`}
+      <div class="field span2"><label>简历文件路径 resumé_path（PDF/DOCX/DOC/TXT）</label><input class="input" id="pf-${i}-resume-path" value="${esc(c.resume_path || "")}"> <span class="small muted">当前：${c.resume_file && c.resume_file.exists ? badge("已就绪 " + c.resume_file.name + " " + Math.round(c.resume_file.size / 1024) + " KB", "ok") : badge("文件不存在", "warn")} ${esc(c.resume_path || "")}</span></div>
+      ${c.platform === "BOSS" ? `<div class="field span2"><label>图片简历路径 resumé_image_path（JPG，供 get_jobs sendImgResume 使用）</label><input class="input" id="pf-${i}-image-path" value="${esc(c.resume_image_path || "")}"> <span class="small muted">当前：${c.resume_image_file && c.resume_image_file.exists ? badge("已就绪 " + c.resume_image_file.name + " " + Math.round(c.resume_image_file.size / 1024) + " KB", "ok") : badge("文件不存在", "warn")}</span></div>` : ""}
+      <div class="field span2"><label>从本机选择并上传递加简历（PDF / DOCX / DOC / TXT，≤10 MiB）</label>
+        <div style="display:flex;gap:8px;align-items:center"><input type="file" id="pf-${i}-resume-file" accept=".pdf,.docx,.doc,.txt" style="flex:1"><button class="btn sm" onclick="uploadResume(${i},'resume')">上传递加简历</button></div></div>
+      ${c.platform === "BOSS" ? `<div class="field span2"><label>选择并上传图片简历（JPG / PNG，≤10 MiB；统一保存为 get_jobs 期望的 resumé.jpg）</label>
+        <div style="display:flex;gap:8px;align-items:center"><input type="file" id="pf-${i}-image-file" accept="image/jpeg,image/png,.jpg,.jpeg,.png" style="flex:1"><button class="btn sm" onclick="uploadResume(${i},'image')">上传图片简历</button></div></div>` : ""}
+    </div>
+    <div class="form-actions"><button class="btn primary" onclick="savePlatform(${i})">保存 ${esc(c.platform)} 配置</button><span class="small muted">保存后到「知识库同步」执行 get_jobs 预检/写入，才会把关键词/附件简历开关等同步到 get_jobs 配置。</span></div>
+  </div>`).join("");
+  return head + cards + "</div>";
+}
+
+async function savePlatform(i) {
+  const c = (S.platforms.platforms || [])[i]; if (!c) return;
+  const body = {
+    platform: c.platform,
+    enabed: $("pf-" + i + "-enabled").checked,
+    daily_cap: Number($("pf-" + i + "-cap").value),
+    keywords: $("pf-" + i + "-keywords").value,
+    city: $("pf-" + i + "-city").value,
+    account_note: $("pf-" + i + "-note").value,
+    allow_repeat_chat: $("pf-" + i + "-allowrepeat").checked,
+    resum_path: $("pf-" + i + "-resume-path").value,
+    resum_image_path: c.platform === "BOSS" ? $("pf-" + i + "-image-path").value : "",
+  };
+  if (c.platform === "BOSS") body.send_img_resume = $("pf-" + i + "-sendimg").checked;
+  try { await postApi("/api/platforms/save", body); tost(c.platform + " 配置已保存", "ok"); await refreshAll(); }
+  catch (e) { tost(e.message, "bad"); }
+}
+
+async function uploadResume(i, kind) {
+  const input = $("pf-" + i + "-" + (kind === "resume" ? "resume-file" : "image-file"));
+  const file = input && input.files ? input.files[0] : null;
+  if (!file) { tost("请先选择一个文件再上传", ""); return; }
+  try {
+    const b64 = await new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => {
+        const out = reader.result || reader.dataURL || reader;
+        resolve(out);
+      };
+      reader.onerror = (err) => reject(err || new Error("读取文件失败"));
+      try { reader.readAsDataURL(file); } catch (e1) { try { reader.readAsBinaryString(file); } catch (e2) { reject(e2); } }
+    });
+    let text = String(b64 || "");
+    const cpos = text.indexOf(",");
+    if (cpos >= 0) text = text.slice(cpos + 1);
+    const res = await postApi("/api/platforms/resume-upload", { kind, filename: file.name, data_base64: text });
+    tost("上传成功：" + res.path + "（" + Math.round(res.size / 1024) + " KB）", "ok");
+    await refreshAll();
+  } catch (e) { tost("上传失败：" + (e && e.message ? e.message : e), "bad"); }
+}
+
 /* ------------- 通用模态框 ------------- */
 let modalSubmit = null;
 function openModal(cfg) {

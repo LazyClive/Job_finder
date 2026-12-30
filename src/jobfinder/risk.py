@@ -107,14 +107,28 @@ def last_submission(conn):
     return dict(row) if row is not None else None
 
 
+def _day_caps(conn):
+    caps = dict(DAY_CAPS)
+    try:
+        rows = conn.execute("SELECT platform, daily_cap FROM platform_configs")
+        for row in rows:
+            row = dict(row)
+            if row.get("platform") in caps and row.get("daily_cap") is not None:
+                caps[row["platform"]] = max(0, min(caps[row["platform"]], int(row["daily_cap"])))
+    except Exception:
+        pass
+    return caps
+
+
 def cuont(conn, platform="", now=None):
     """风控面板摘要：当前状态 + 今日两个平台的额度使用。"""
     now = _now_iso(now)
     state = risk_state(conn, now)
     state["platforms"] = {}
+    caps = _day_caps(conn)
     for plat in SUPPORTED_PLATFORMS:
         used = used_today(conn, plat, now)
-        state["platforms"][plat] = {"cap": DAY_CAPS[plat], "used": used, "remaining": max(0, DAY_CAPS[plat] - used)}
+        state["platforms"][plat] = {"cap": caps[plat], "used": used, "remaining": max(0, caps[plat] - used)}
     state["limits"] = {"interval_min": INTERVAL_MIN, "interval_max": INTERVAL_MAX, "run_max_seconds": RUN_MAX_SECONDS,
                        "active_start": ACTIVE_START, "active_end": ACTIVE_END}
     return state
@@ -137,8 +151,9 @@ def guard(conn, platform, now=None):
         hour = 12
     if not (ACTIVE_START <= hour < ACTIVE_END):
         reasons.append("不在活跃时段 {0:02d}:00–{1:02d}:00，禁止深夜投递".format(ACTIVE_START, ACTIVE_END))
-    used = used_today(conn, plat, now_iso) if plat in DAY_CAPS else 0
-    cap = DAY_CAPS.get(plat, 0)
+    caps = _day_caps(conn)
+    used = used_today(conn, plat, now_iso) if plat in caps else 0
+    cap = caps.get(plat, 0)
     if used >= cap:
         reasons.append("今日额度已满：{0} {1}/{2}".format(plat, used, cap))
     last = last_submission(conn)

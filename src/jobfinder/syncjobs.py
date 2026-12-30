@@ -10,7 +10,7 @@ import os
 import re
 import subprocess
 
-from . import db, errors, normalize, paths, scoring, utils
+from . import db, errors, normalize, paths, platforms, scoring, utils
 
 GETJOBS_BASE = os.environ.get("JOB_GETJOBS_URL") or "http://127.0.0.1:9527"
 
@@ -215,7 +215,10 @@ def gen_getjobs(conn, dry_run=False, base_url=None):
     base = (base_url or GETJOBS_BASE).rstrip("/")
     profile = scoring.load_profile()
     black = db.dicts(conn.execute("SELECT type, value, reason FROM blacklist"))
-    payload = build_getjobs_payload(profile, black)
+    platforms.ensure_platforms(conn)
+    prow = conn.execute("SELECT * FROM platform_configs WHERE platform = 'BOSS'").fetchone()
+    platform_cfg = dict(prow) if prow is not None else {}
+    payload = build_getjobs_payload(profile, black, platform_cfg)
     out_text = str(payload["ai"]["introduce"]) + "`n" + str(payload["boss_config"]["sayHi"])
     for sv in _sensitives(profile):
         if sv and sv in out_text:
@@ -340,7 +343,7 @@ def run_sync(conn, target="all", dry_run=False):
     return {"ok": True, "dry_run": dry_run, "results": results, "profile_version": scoring.profile_version()}
 
 
-def build_payload_checked(prof, blacklist=None):
+def build_payload_checked(prof, blacklist=None, platform_cfg=None):
     """Final guard before anything leaves local: only S1 facts; reject sensitive values in intro/greeting."""
     prof = prof or {}
     intro = str(prof.get("intro", "") or "").strip()
@@ -354,6 +357,12 @@ def build_payload_checked(prof, blacklist=None):
             raise errors.RuleError("敏感字段值出现在 intro/greeting 中，已阻止同步到 get_jobs（隐私红线 S2/S3 不进 get_jobs）")
     sal = normalize.parse_salary((prof.get("intention") or {}).get("expected_salary", ""))
     boss = {"sayHi": greting, "enabledAi": 0, "sendImgResume": 0, "allowRepeatChat": 0}
+    if platform_cfg:
+        kw = str(platform_cfg.get("keywords") or "").strip()
+        if kw:
+            boss["keywords"] = kw
+        boss["sendImgResume"] = 1 if platform_cfg.get("send_img_resume") else 0
+        boss["allowRepeatChat"] = 1 if platform_cfg.get("allow_repeat_chat") else 0
     if sal is not None:
         boss["expectedSalaryMin"] = int(round(sal[0] / 1000.0))
         boss["expectedSalaryMax"] = int(round(sal[1] / 1000.0))

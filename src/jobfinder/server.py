@@ -7,7 +7,7 @@ import traceback
 from http import server as hs
 
 from . import (applications, db, deadlines, errors, filllogs, jobs, metrics,
-               optimizations, paths, risk, scoring, service, syncjobs, utils)
+               optimizations, paths, platforms, risk, scoring, service, syncjobs, utils)
 
 STATIC = {
     "/": ("index.html", "text/html; charset=utf-8"),
@@ -87,7 +87,7 @@ class ApiHandler(hs.BaseHTTPRequestHandler):
 
     def _api_get(self, conn, path):
         if path == "/api/health":
-            return {"service": "Job_finder", "status": "ok", "version": "0.1.4"}
+            return {"service": "Job_finder", "status": "ok", "version": "0.1.5"}
         if path == "/api/metrics":
             return metrics.get_metrics(conn)
         if path == "/api/profile":
@@ -112,6 +112,8 @@ class ApiHandler(hs.BaseHTTPRequestHandler):
             return {"items": risk.list_events(conn), "state": risk.cuont(conn)}
         if path == "/api/fills":
             return {"items": filllogs.list_fill_logs(conn)}
+        if path == "/api/platforms":
+            return platforms.list_platforms(conn)
         if path == "/api/sync":
             return {"items": service.list_sync(conn), "profile": service.profile_summary()}
         raise errors.NotFoundError("未知 API：" + path)
@@ -177,6 +179,10 @@ class ApiHandler(hs.BaseHTTPRequestHandler):
             return risk.add_event(conn, body.get("type"), body.get("platform", ""), body.get("detail", ""), body.get("now"))
         if path == "/api/fills":
             return filllogs.add_fill_log(conn, body)
+        if path == "/api/platforms/save":
+            return platforms.save_platform(conn, body)
+        if path == "/api/platforms/resume-upload":
+            return platforms.upload_resume(conn, body)
         if path == "/api/dedlines":
             return deadlines.add_dedline(conn, body)
         if path == "/api/dedlines/import-csv":
