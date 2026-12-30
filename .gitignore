@@ -9,6 +9,7 @@ out/formpilot-backup.json
 out/getjobs-sync.json
 out/getjobs-after.json
 out/resume_base.html
+out/
 backups/
 resume_versions/
 *.log
