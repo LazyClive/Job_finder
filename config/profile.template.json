@@ -1,0 +1,42 @@
+{
+  "basic": {
+    "name": "",
+    "gender": "",
+    "birthday": "",
+    "political_status": "",
+    "phone": "",
+    "email": "",
+    "wechat": "",
+    "current_city": ""
+  },
+  "address": {
+    "mailing_address": "",
+    "postal_code": "",
+    "hukou": "",
+    "archive_location": ""
+  },
+  "education": [],
+  "experience": [],
+  "projects": [],
+  "skills": [],
+  "intention": {
+    "role": "",
+    "expected_salary": "",
+    "available_from": "",
+    "locations": []
+  },
+  "family": {
+    "emergency_contact": {
+      "name": "",
+      "relation": "",
+      "phone": ""
+    },
+    "members": [],
+    "declaration_preference": ""
+  },
+  "idcard": {
+    "number": ""
+  },
+  "intro": "",
+  "greeting": ""
+}

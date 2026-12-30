@@ -1,0 +1,18 @@
+# 敏感与运行期文件：仅本地保存，不外发、不上传
+data/profile.json
+data/*.db
+data/*.db-*
+data/formpilot-backup.json
+data/getjobs.db
+data/cookies*
+out/formpilot-backup.json
+out/getjobs-sync.json
+out/getjobs-after.json
+out/resume_base.html
+backups/
+resume_versions/
+*.log
+__pycache__/
+.pnph-store/
+upstream/get_jobs/db/getjobs.db
+upstream/get_jobs/*

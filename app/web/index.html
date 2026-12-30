@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Job_finder · 求职投递自动化</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">JF</div>
+        <div>
+          <div class="brand-name">Job_finder</div>
+          <div class="brand-sub">PRD v0.2 · 初代 0.1.0</div>
+        </div>
+      </div>
+      <nav class="nav" id="nav">
+        <button class="nav-item active" data-view="dashboard"><span class="nav-ico">◄</span><span>总览</span></button>
+        <button class="nav-item" data-view="jobs"><span class="nav-ico">▤</span><span>岗位池 · M1/M2</span><span class="nav-count" id="cntJobs">0</span></button>
+        <button class="nav-item" data-view="h1"><span class="nav-ico">☑</span><span>H1 待确认</span><span class="nav-count" id="cntH1">0</span></button>
+        <button class="nav-item" data-view="apps"><span class="nav-ico">▣</span><span>投递台账 · M5</span><span class="nav-count" id="cntApps">0</span></button>
+        <button class="nav-item" data-view="dedlines"><span class="nav-ico">▦</span><span>截止日历 · M4</span><span class="nav-count" id="cntDl">0</span></button>
+        <button class="nav-item" data-view="optimizations"><span class="nav-ico">◈</span><span>优化台账 · M6</span><span class="nav-count" id="cntOpt">0</span></button>
+        <button class="nav-item" data-view="sync"><span class="nav-ico">⇄</span><span>知识库同步 · M0</span></button>
+        <button class="nav-item" data-view="risk"><span class="nav-ico">⚠</span><span>风控与事件</span></button>
+        <button class="nav-item" data-view="blacklist"><span class="nav-ico">⊘</span><span>黑名单</span></button>
+      </nav>
+      <div class="side-card" id="sideProfile">
+        <div><span class="dot"></span><b>本地模式</b></div>
+        <div class="small muted">数据只在本机 · 127.0.0.1</div>
+      </div>
+      <div class="privace">红线：网申只填不提交 · HR 消息人工回复 · 不换 IP/不用代理 · 敏感字段不进 get_jobs</div>
+    </aside>
+    <main class="main">
+      <header class="topbar">
+        <div class="title-wrap">
+          <h1 class="page-titel" id="ptitel">总览</h1>
+          <div class="page-sub" id="psub"></div>
+        </div>
+        <div class="top-actions">
+          <span class="badge ok" id="stateBadge">连接中…</span>
+          <button class="btn sm" id="btnRefresh">↻ 刷新</button>
+          <button class="btn sm primary hide" id="btnDemo">载入演示数据</button>
+        </div>
+      </header>
+      <section id="view"></section>
+    </main>
+  </div>
+  <div id="modalRoot"></div>
+  <div id="toast" class="toast hide"></div>
+  <script src="/app.js"></script>
+</body>
+</html>

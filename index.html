@@ -1,0 +1,2049 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>求职投递自动化 · 产品需求文档 PRD v0.2</title>
+<style>
+:root{
+  --bg:#0d1117;
+  --panel:#151b23;
+  --panel2:#1b222d;
+  --line:#2a3441;
+  --line2:#364252;
+  --text:#e6edf3;
+  --muted:#9aa7b4;
+  --faint:#7d8a98;
+  --title:#fff;
+  --blue:#4f9cf9;
+  --blue-t:#7cb6ff;
+  --amber:#d9a521;
+  --amber-t:#e3b341;
+  --green:#3fb950;
+  --green-t:#7ee787;
+  --red:#f0655c;
+  --red-t:#ff8b84;
+  --purple:#a371f7;
+  --purple-t:#c297ff;
+  --cyan:#39c5cf;
+  --cyan-t:#69dbe3;
+  --orange:#e38b2c;
+  --deep-red:#b62324;
+  --font:-apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", "PingFang SC", "Hiragino Sans GB", sans-serif;
+  --mono:ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace;
+}
+*{box-sizing:border-box}
+html{background:var(--bg);-webkit-text-size-adjust:100%}
+body{
+  margin:0;
+  color:var(--text);
+  font-family:var(--font);
+  font-size:14px;
+  line-height:1.6;
+  background:
+    radial-gradient(1100px 540px at 48% -160px, rgba(79,156,249,.14), transparent 62%),
+    radial-gradient(760px 460px at 100% 22%, rgba(163,113,247,.06), transparent 68%),
+    radial-gradient(660px 420px at 0% 58%, rgba(57,197,207,.035), transparent 70%),
+    var(--bg);
+}
+::selection{background:rgba(79,156,249,.34);color:#fff}
+a{color:var(--blue-t)}
+code,.mono,pre{font-family:var(--mono)}
+code{font-size:.94em;color:#a5d6ff;background:rgba(79,156,249,.08);border:1px solid rgba(79,156,249,.12);border-radius:4px;padding:1px 4px;overflow-wrap:anywhere}
+h1,h2,h3,h4,p,ul,ol,dl{margin-top:0}
+p:last-child{margin-bottom:0}
+.page{max-width:1440px;margin:0 auto;padding:32px 32px 38px}
+
+/* ---------- header ---------- */
+.doc-header{
+  position:relative;
+  overflow:hidden;
+  padding:28px 30px 25px;
+  border:1px solid var(--line);
+  border-radius:18px;
+  background:linear-gradient(118deg, rgba(79,156,249,.14), rgba(21,27,35,.95) 43%, rgba(163,113,247,.075));
+  box-shadow:0 18px 50px rgba(0,0,0,.16);
+}
+.doc-header::after{
+  content:"";
+  position:absolute;
+  width:360px;height:360px;right:-84px;top:-132px;
+  border-radius:50%;
+  background:radial-gradient(circle, rgba(79,156,249,.22), rgba(79,156,249,0) 68%);
+  pointer-events:none;
+}
+.eyebrow{
+  display:flex;align-items:center;gap:8px;
+  margin-bottom:12px;
+  font:600 10.5px/1.4 var(--mono);
+  letter-spacing:.16em;
+  color:var(--blue-t);
+  text-transform:uppercase;
+}
+.eyebrow .dot{
+  width:7px;height:7px;border-radius:50%;
+  background:var(--blue);
+  box-shadow:0 0 0 4px rgba(79,156,249,.12);
+  flex:none;
+}
+.doc-header h1{
+  position:relative;z-index:1;
+  max-width:1150px;
+  margin:0 0 12px;
+  color:#fff;
+  font-size:clamp(34px,4.2vw,52px);
+  font-weight:780;
+  line-height:1.08;
+  letter-spacing:-.035em;
+}
+.doc-header h1 .h1-soft{color:#b8c7d9;font-weight:650;letter-spacing:-.045em}
+.h1-slash{color:var(--blue);font-weight:400;margin:0 8px 0 2px}
+.subtitle{position:relative;z-index:1;max-width:960px;margin:0 0 17px;color:#b6c2ce;font-size:14.5px;line-height:1.7}
+.header-meta{position:relative;z-index:1;display:flex;flex-wrap:wrap;align-items:center;gap:7px}
+.source-chip{
+  display:inline-flex;align-items:center;gap:5px;
+  padding:4px 8px;
+  border:1px solid var(--line);
+  border-radius:6px;
+  background:rgba(13,17,23,.52);
+  color:var(--faint);
+  font:500 11px/1.4 var(--mono);
+}
+.source-chip code{background:transparent;border:0;padding:0;color:#b7a7f5;font-size:inherit}
+
+/* ---------- tags ---------- */
+.tag{
+  display:inline-flex;align-items:center;gap:5px;
+  padding:4px 8px;
+  border:1px solid transparent;
+  border-radius:6px;
+  font-size:11px;font-weight:650;line-height:1.2;
+  letter-spacing:.01em;
+  white-space:nowrap;
+}
+.tag.blue{background:rgba(79,156,249,.16);color:#7cb6ff;border-color:rgba(79,156,249,.35)}
+.tag.amber{background:rgba(217,165,33,.14);color:#e3b341;border-color:rgba(217,165,33,.34)}
+.tag.green{background:rgba(63,185,80,.13);color:#7ee787;border-color:rgba(63,185,80,.34)}
+.tag.red{background:rgba(240,101,92,.14);color:#ff8b84;border-color:rgba(240,101,92,.38)}
+.tag.purple{background:rgba(163,113,247,.14);color:#c297ff;border-color:rgba(163,113,247,.36)}
+.tag.cyan{background:rgba(57,197,207,.12);color:#69dbe3;border-color:rgba(57,197,207,.34)}
+.tag.gray{background:rgba(125,138,152,.1);color:#a6b2bf;border-color:rgba(125,138,152,.27)}
+.tag.tiny{padding:3px 6px;font-size:10px;letter-spacing:.02em}
+
+/* ---------- layout ---------- */
+.section{margin-top:38px}
+.section-head{
+  display:flex;justify-content:space-between;align-items:flex-end;gap:16px;
+  margin-bottom:16px;padding:0 2px 11px;
+  border-bottom:1px solid var(--line);
+}
+.section-head .title-wrap{display:flex;align-items:center;gap:10px;min-width:0}
+.section-no{
+  flex:none;
+  padding:5px 7px;
+  border:1px solid rgba(79,156,249,.28);
+  border-radius:6px;
+  background:rgba(79,156,249,.12);
+  color:#7cb6ff;
+  font:600 11px/1 var(--mono);
+  letter-spacing:.02em;
+}
+h2{margin:0;color:#fff;font-size:24px;font-weight:740;line-height:1.3;letter-spacing:-.022em;text-wrap:balance}
+.section-meta{flex:none;color:var(--faint);font:500 11px/1.45 var(--mono);text-align:right}
+.subhead{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:22px 0 10px}
+.subhead:first-child{margin-top:0}
+.subhead h3{margin:0;color:#f0f6fc;font-size:15.5px;font-weight:680;letter-spacing:-.01em}
+.subhead .hint{color:var(--faint);font:500 10.8px/1.45 var(--mono);text-align:right}
+.lead{color:var(--muted);font-size:13px;line-height:1.7}
+.mt-6{margin-top:6px}
+.mt-7{margin-top:7px}
+.mt-8{margin-top:8px}
+.mt-12{margin-top:12px}
+.flush-top{margin-top:0}
+.text-faint{color:var(--faint)}
+.soft-red-text{color:#f0c6c2}
+.panel-lead-title{margin:3px 0 5px;color:#fff;font-size:14px;line-height:1.45}
+.panel{min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:15px 16px}
+.two-col{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}
+.three-col{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:start}
+.split{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,.65fr);gap:16px;align-items:start}
+.split-11{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:16px;align-items:start}
+.split-12{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:16px;align-items:start}
+.split > *,.split-11 > *,.split-12 > *,.two-col > *,.three-col > *,.why-grid > *,.facts-grid > *,
+.feedback-grid > *,.legal-grid > *,.unique-note > *,.detect-grid > *,.review-grid > *,.privacy-grid > *,
+.sensitive-grid > *,.pain-grid > *,.metrics-grid > *,.module-grid > *,.schema-grid > *,.ladder-grid > *,
+.question-list > *,.doc-footer > *,.reject-grid > *{min-width:0}
+p{color:var(--muted)}
+strong{color:#f0f6fc;font-weight:650}
+.small{font-size:11.8px;line-height:1.6}
+
+/* ---------- callouts ---------- */
+.hero-note{
+  margin-top:20px;
+  padding:18px 22px 18px 22px;
+  border:1px solid rgba(79,156,249,.28);
+  border-left:3px solid var(--blue);
+  border-radius:12px;
+  background:linear-gradient(100deg, rgba(79,156,249,.2), rgba(79,156,249,.06) 58%, rgba(57,197,207,.05));
+}
+.hero-note .kicker{display:flex;align-items:center;gap:7px;margin-bottom:5px;color:#8cc2ff;font:600 10.5px/1.4 var(--mono);letter-spacing:.07em}
+.hero-note .kicker::before{content:"";width:5px;height:5px;border-radius:50%;background:var(--blue)}
+.hero-note p{max-width:1320px;color:#f2f7fd;font-size:17px;line-height:1.75;letter-spacing:-.005em}
+.hero-note strong{color:#fff;font-weight:700}
+.callout{
+  margin-top:12px;padding:11px 13px;
+  border:1px solid var(--line);
+  border-radius:10px;
+  background:rgba(13,17,23,.34);
+  color:var(--muted);
+  font-size:12px;line-height:1.65;
+}
+.callout.blue{border-color:rgba(79,156,249,.3);background:rgba(79,156,249,.07);color:#b8d6fa}
+.callout.green{border-color:rgba(63,185,80,.27);background:rgba(63,185,80,.065);color:#b9e6c0}
+.callout.amber{border-color:rgba(217,165,33,.32);background:rgba(217,165,33,.075);color:#ead9a8}
+.callout.red{border-color:rgba(240,101,92,.36);background:rgba(240,101,92,.075);color:#f0c2be}
+.callout strong{color:#fff}
+.callout .tag{margin-right:5px}
+.redline-box{
+  margin-top:16px;padding:15px 17px;
+  border:1px solid rgba(240,101,92,.38);
+  border-left:3px solid var(--red);
+  border-radius:12px;
+  background:linear-gradient(135deg, rgba(240,101,92,.095), rgba(240,101,92,.032));
+}
+.redline-title{display:flex;align-items:center;gap:8px;color:#ffb3ac;font-size:13px;font-weight:700;letter-spacing:.01em}
+.redline-title::before{content:"!";display:inline-flex;align-items:center;justify-content:center;width:17px;height:17px;border:1px solid rgba(240,101,92,.5);border-radius:50%;background:rgba(240,101,92,.16);color:#ffb3ac;font:800 11px/1 var(--mono)}
+.redline-list{list-style:none;margin:10px 0 0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 24px}
+.redline-list li{position:relative;padding-left:16px;color:#e7c8c4;font-size:12px;line-height:1.62}
+.redline-list li::before{content:"×";position:absolute;left:0;top:0;color:var(--red-t);font-weight:700}
+
+/* ---------- background ---------- */
+.pain-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+.pain-card{min-width:0;min-height:154px;padding:14px 14px 15px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+.pain-no{color:var(--red-t);font:650 10px/1 var(--mono);letter-spacing:.1em}
+.pain-card h3{margin:9px 0 5px;color:#f0f6fc;font-size:13.5px;line-height:1.45;font-weight:660}
+.pain-card p{margin:0;color:var(--muted);font-size:11.8px;line-height:1.55}
+.why-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:14px}
+.why-card{min-width:0;padding:13px 15px;border:1px solid rgba(79,156,249,.22);border-left:3px solid rgba(79,156,249,.68);border-radius:11px;background:linear-gradient(135deg, rgba(79,156,249,.065), rgba(21,27,35,.86))}
+.why-card.amber{border-color:rgba(217,165,33,.24);border-left-color:rgba(217,165,33,.72);background:linear-gradient(135deg, rgba(217,165,33,.055), rgba(21,27,35,.86))}
+.why-card.green{border-color:rgba(63,185,80,.25);border-left-color:rgba(63,185,80,.72);background:linear-gradient(135deg, rgba(63,185,80,.06), rgba(21,27,35,.86))}
+.why-card h3{margin:0 0 5px;color:#f0f6fc;font-size:13.5px;line-height:1.45}
+.why-card p{margin:0;color:var(--muted);font-size:11.8px;line-height:1.6}
+.facts-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:14px}
+.fact-card{min-width:0;padding:12px 13px;border:1px solid var(--line);border-radius:11px;background:#111821}
+.fact-card .fact-head{display:flex;align-items:center;justify-content:space-between;gap:7px;margin-bottom:5px}
+.fact-card h3{margin:0;color:#dce7f2;font-size:12px;font-weight:650;line-height:1.45}
+.fact-card p{margin:0;color:var(--muted);font-size:11.6px;line-height:1.58}
+
+/* ---------- metrics ---------- */
+.metrics-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+.metric-card{
+  display:flex;flex-direction:column;min-width:0;min-height:164px;
+  padding:13px 14px 12px;
+  border:1px solid var(--line);
+  border-radius:12px;
+  background:var(--panel);
+}
+.metric-card.is-primary{border-color:rgba(79,156,249,.64);background:linear-gradient(155deg, rgba(79,156,249,.095), rgba(21,27,35,.92) 55%);box-shadow:inset 0 0 0 1px rgba(79,156,249,.07)}
+.metric-card.is-key{border-color:rgba(79,156,249,.46);background:linear-gradient(155deg, rgba(79,156,249,.055), rgba(21,27,35,.92) 55%)}
+.metric-card.is-red{border-color:rgba(240,101,92,.58);background:linear-gradient(155deg, rgba(240,101,92,.085), rgba(21,27,35,.92) 55%)}
+.metric-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.metric-code{color:var(--faint);font:650 10.5px/1 var(--mono);letter-spacing:.03em}
+.metric-name{min-height:20px;margin:0 0 2px;color:#f0f6fc;font-size:13px;font-weight:670;line-height:1.45}
+.metric-value{margin:7px 0 7px;color:#fff;font-size:17px;font-weight:800;line-height:1.3;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+.metric-desc{margin-top:auto;color:var(--muted);font-size:11.4px;line-height:1.55}
+
+/* ---------- flow ---------- */
+.flow-shell{margin-top:14px;padding:18px;border:1px solid var(--line);border-radius:16px;background:#0f151e}
+.node{
+  position:relative;min-width:0;
+  padding:12px 14px 13px;
+  border:1px solid var(--line2);
+  border-radius:12px;
+  background:rgba(21,27,35,.88);
+}
+.node.source{border-color:rgba(163,113,247,.58);background:linear-gradient(135deg, rgba(163,113,247,.13), rgba(21,27,35,.94) 58%)}
+.node.main{border-color:rgba(79,156,249,.48);background:linear-gradient(135deg, rgba(79,156,249,.075), rgba(21,27,35,.94) 58%)}
+.node.supp{border-color:rgba(217,165,33,.46);background:linear-gradient(135deg, rgba(217,165,33,.07), rgba(21,27,35,.94) 58%)}
+.node.merge{border-color:rgba(57,197,207,.52);background:linear-gradient(135deg, rgba(57,197,207,.09), rgba(21,27,35,.94) 58%)}
+.node.loop{border-color:rgba(63,185,80,.5);background:linear-gradient(135deg, rgba(63,185,80,.09), rgba(21,27,35,.94) 58%)}
+.node-kicker{margin-bottom:4px;color:var(--blue-t);font:650 10px/1.4 var(--mono);letter-spacing:.055em}
+.node.source .node-kicker{color:var(--purple-t)}
+.node.main .node-kicker{color:var(--blue-t)}
+.node.supp .node-kicker{color:var(--amber-t)}
+.node.merge .node-kicker{color:var(--cyan-t)}
+.node.loop .node-kicker{color:var(--green-t)}
+.node h3{margin:0 0 4px;color:#fff;font-size:14px;font-weight:680;line-height:1.4;letter-spacing:-.005em}
+.node p{margin:0;color:var(--muted);font-size:11.8px;line-height:1.58}
+.node .node-note{margin-top:6px;color:var(--faint);font-size:10.8px;line-height:1.5}
+.mini-chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+.mini-chips span{
+  display:inline-flex;align-items:center;
+  padding:3px 6px;
+  border:1px solid rgba(54,66,82,.8);
+  border-radius:5px;
+  background:rgba(13,17,23,.36);
+  color:#b2c0ce;
+  font:500 10.3px/1.45 var(--mono);
+}
+.mini-chips span.dead{color:#758190;text-decoration:line-through;border-color:rgba(125,138,152,.22);opacity:.8}
+.flow-arrow{position:relative;display:flex;align-items:center;justify-content:center;height:40px}
+.flow-arrow::before{content:"";position:absolute;top:0;bottom:0;left:50%;width:1px;background:linear-gradient(to bottom, rgba(54,66,82,.45), #52667d)}
+.flow-arrow span{
+  position:relative;z-index:1;
+  padding:3px 10px;
+  border:1px solid var(--line);
+  border-radius:999px;
+  background:#0f151e;
+  color:var(--faint);
+  font:500 10.4px/1.45 var(--mono);
+  text-align:center;
+}
+.flow-arrow span::after{content:" ▼";color:#5e9ff0;font-size:9px}
+.dist-row{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:18px}
+.dist-card{min-width:0;padding:9px 12px;border:1px dashed rgba(79,156,249,.32);border-radius:10px;background:rgba(27,34,45,.58);color:var(--muted);font-size:11.6px;line-height:1.6}
+.dist-card strong{display:block;margin-bottom:2px;color:#eaf2fb;font-size:11.8px}
+.dist-card code{font-size:10.8px}
+.lanes{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:18px;align-items:start}
+.lane{min-width:0;padding:14px;border:1px solid var(--line);border-radius:14px;background:rgba(27,34,45,.3)}
+.lane.main-lane{border-top:2px solid rgba(79,156,249,.88)}
+.lane.supp-lane{border-top:2px solid rgba(217,165,33,.84)}
+.lane-head{display:flex;flex-wrap:wrap;align-items:center;gap:7px 9px;margin-bottom:12px}
+.lane-head h3{margin:0;color:#fff;font-size:16px;font-weight:710;letter-spacing:-.01em}
+.lane-tool{margin-left:auto;color:var(--faint);font:500 10.5px/1.4 var(--mono)}
+.step-arrow{display:flex;align-items:center;justify-content:center;height:22px;color:#5f7185;font-size:11px;line-height:1;user-select:none}
+.manual{
+  padding:11px 13px 12px;
+  border:1.4px dashed rgba(240,101,92,.68);
+  border-radius:11px;
+  background:linear-gradient(135deg, rgba(240,101,92,.13), rgba(240,101,92,.045));
+}
+.manual .node-kicker{color:var(--red-t)}
+.manual h3{margin:0 0 4px;color:#fff;font-size:13.5px;font-weight:700;line-height:1.4}
+.manual p{margin:0;color:#efc4c0;font-size:11.6px;line-height:1.55}
+.manual .mini-chips span{border-color:rgba(240,101,92,.3);background:rgba(240,101,92,.07);color:#ffb3ac}
+.status-line{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin-top:10px}
+.state{
+  display:inline-flex;align-items:center;
+  padding:3px 6px;
+  border:1px solid rgba(57,197,207,.22);
+  border-radius:5px;
+  background:rgba(57,197,207,.075);
+  color:#8ee6ec;
+  font:500 10.3px/1.4 var(--mono);
+}
+.state-sep{color:#637386;font:500 10.5px/1 var(--mono)}
+.feedback-box{
+  margin-top:12px;padding:13px 15px;
+  border:1.4px dashed rgba(63,185,80,.58);
+  border-radius:12px;
+  background:linear-gradient(135deg, rgba(63,185,80,.11), rgba(63,185,80,.034));
+}
+.feedback-head{display:flex;align-items:center;gap:7px;color:#7ee787;font-size:12.2px;font-weight:680}
+.feedback-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:8px}
+.feedback-item{padding:9px 10px;border:1px solid rgba(63,185,80,.18);border-radius:8px;background:rgba(13,17,23,.38);color:var(--muted);font-size:11.6px;line-height:1.55}
+.feedback-item strong{display:block;margin-bottom:2px;color:#e6edf3}
+.feedback-note{margin:8px 0 0;color:#b7c7b9;font-size:11.5px;line-height:1.55}
+.flow-gap{height:4px}
+
+/* ---------- tables ---------- */
+.table-wrap{max-width:100%;overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--panel);-webkit-overflow-scrolling:touch}
+table{width:100%;border-collapse:collapse;font-size:12.6px;line-height:1.55}
+thead th{
+  padding:9px 12px;
+  border-bottom:1px solid var(--line);
+  background:var(--panel2);
+  color:var(--faint);
+  font-size:11px;font-weight:650;letter-spacing:.025em;
+  text-align:left;white-space:nowrap;
+}
+tbody td{padding:9px 12px;border-bottom:1px solid rgba(42,52,65,.68);color:#c5d0dc;text-align:left;vertical-align:top}
+tbody tr:last-child td{border-bottom:0}
+tbody tr:hover{background:rgba(79,156,249,.05)}
+thead th:first-child,tbody td:first-child{padding-left:14px}
+thead th:last-child,tbody td:last-child{padding-right:14px}
+td.id,th.id,.num{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.table-wrap table{min-width:760px}
+.table-wrap .schema-table{min-width:0}
+.table-wrap .wide-table{min-width:880px}
+.table-wrap .compact-table{min-width:620px}
+tr.deprecated td{color:var(--faint)!important;text-decoration:line-through;text-decoration-thickness:1px;background:rgba(125,138,152,.035)}
+tr.deprecated td code{color:var(--faint)}
+.table-note{margin-top:7px;color:var(--faint);font-size:11.3px;line-height:1.55}
+td .tag{vertical-align:middle}
+.cell-note{display:block;margin-top:2px;color:var(--faint);font-size:10.8px;line-height:1.45}
+.mono{font-family:var(--mono)}
+.nowrap{white-space:nowrap}
+.wrap-anywhere{overflow-wrap:anywhere}
+
+/* ---------- modules ---------- */
+.module-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:start}
+.module-card{
+  --mc:var(--blue);
+  display:flex;flex-direction:column;min-width:0;
+  padding:15px 16px 0;
+  border:1px solid var(--line);
+  border-top:2px solid var(--mc);
+  border-radius:12px;
+  background:var(--panel);
+}
+.module-card.wide{grid-column:span 2}
+.module-m0{--mc:#a371f7}
+.module-m1{--mc:#39c5cf}
+.module-m2{--mc:#4f9cf9}
+.module-m3a{--mc:#79c0ff}
+.module-m3b{--mc:#d9a521}
+.module-m4{--mc:#39c5cf}
+.module-m5{--mc:#3fb950}
+.module-m6{--mc:#56d364}
+.module-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.module-stage{color:var(--faint);font:500 10.5px/1.4 var(--mono);text-align:right}
+.module-card h3{margin:0 0 6px;color:#fff;font-size:16px;font-weight:700;line-height:1.4;letter-spacing:-.012em}
+.module-purpose{margin:0 0 10px;color:var(--muted);font-size:12px;line-height:1.58}
+.module-purpose strong{color:#d8e2ec}
+.module-block{margin-top:8px}
+.module-block h4{margin:0 0 4px;color:var(--faint);font-size:10.4px;font-weight:700;line-height:1.4;letter-spacing:.075em}
+.module-block p{margin:0;color:var(--muted);font-size:11.8px;line-height:1.58}
+.module-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:3px}
+.module-list li{position:relative;padding-left:13px;color:#b7c3cf;font-size:11.8px;line-height:1.55}
+.module-list li::before{content:"▸";position:absolute;left:0;top:0;color:var(--mc);font-size:10px;line-height:1.85}
+.accept{
+  display:flex;align-items:flex-start;gap:9px;
+  margin:12px -16px 0;padding:10px 16px 11px;
+  border-top:1px solid rgba(42,52,65,.9);
+  border-radius:0 0 11px 11px;
+  background:rgba(13,17,23,.32);
+}
+.accept-label{flex:none;margin-top:1px}
+.accept p{margin:0;color:#b7c3cf;font-size:11.6px;line-height:1.56}
+.module-card .mini-chips{margin-top:7px}
+.config-panel{margin-top:16px}
+
+/* ---------- code ---------- */
+pre.code{
+  margin:0;padding:14px 15px;
+  overflow-x:auto;
+  border:1px solid #222c38;
+  border-radius:10px;
+  background:#0a0e14;
+  color:#c9d1d9;
+  font:12px/1.65 var(--mono);
+  tab-size:2;
+  white-space:pre;
+}
+pre.code .k{color:#7cb6ff}
+pre.code .v{color:#7ee787}
+pre.code .s{color:#e3b341}
+pre.code .c{color:#7d8a98}
+pre.code .p{color:#bc8cff}
+pre.code .n{color:#f0883e}
+.code-caption{margin:0 0 7px;color:var(--faint);font:500 10.8px/1.45 var(--mono)}
+
+/* ---------- knowledge sync ---------- */
+.tier-list{display:flex;flex-direction:column;gap:9px}
+.tier{padding:10px 11px;border:1px solid var(--line);border-radius:9px;background:rgba(13,17,23,.28)}
+.tier h4{margin:5px 0 3px;color:#eef5fc;font-size:12px;font-weight:650}
+.tier p{margin:0;color:var(--muted);font-size:11.4px;line-height:1.58}
+.tier p code{font-size:10.6px}
+.output-map{display:flex;flex-direction:column;gap:6px;margin-top:11px}
+.output-line{display:flex;flex-wrap:wrap;align-items:center;gap:6px;color:var(--muted);font-size:11.4px;line-height:1.5}
+.output-line code{font-size:10.8px}
+.map-arrow{color:var(--green-t);font-family:var(--mono);font-size:11px}
+.sync-steps{list-style:none;margin:11px 0 0;padding:0;counter-reset:sync;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 18px}
+.sync-steps li{position:relative;padding-left:24px;color:#b9c6d3;font-size:11.8px;line-height:1.55;counter-increment:sync}
+.sync-steps li::before{content:counter(sync);position:absolute;left:0;top:1px;display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border:1px solid rgba(79,156,249,.35);border-radius:50%;background:rgba(79,156,249,.1);color:#8cc2ff;font:650 9px/1 var(--mono)}
+.backup-src{margin-top:8px;color:var(--faint);font-size:11px;line-height:1.6}
+.backup-src code{font-size:10.6px}
+.sensitive-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.sensitive-card{min-width:0;padding:10px 11px;border:1px solid var(--line);border-left:2px solid rgba(240,101,92,.55);border-radius:9px;background:var(--panel)}
+.sensitive-card h4{margin:0 0 4px;color:#f0d3d0;font:600 11.8px/1.5 var(--mono);overflow-wrap:anywhere}
+.sensitive-card p{margin:0;color:var(--muted);font-size:11.2px;line-height:1.55}
+.conn-strip{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin-top:10px;color:var(--muted);font-size:11.8px;line-height:1.6}
+.conn-strip code{font-size:11px}
+
+/* ---------- schema ---------- */
+.schema-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
+.schema-card{min-width:0;overflow:hidden;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+.schema-card.span-2{grid-column:1/-1}
+.schema-head{display:flex;align-items:center;gap:9px;padding:11px 14px;border-bottom:1px solid var(--line);background:linear-gradient(90deg, rgba(27,34,45,.9), rgba(27,34,45,.38))}
+.schema-head h3{margin:0;color:#8cc2ff;font:650 13.5px/1.4 var(--mono)}
+.schema-desc{margin-left:auto;color:var(--faint);font-size:11px;line-height:1.4;text-align:right}
+.schema-table{width:100%;min-width:0;font-size:11.5px;line-height:1.5}
+.schema-card .table-wrap{border:0;border-radius:0}
+.schema-table thead th{padding:7px 12px;font-size:10.5px}
+.schema-table tbody td{padding:6px 12px;vertical-align:top;border-bottom:1px solid rgba(42,52,65,.52)}
+.schema-table tbody tr:last-child td{border-bottom:0}
+.schema-table td:first-child{width:29%;font-family:var(--mono);color:#8cc2ff;white-space:nowrap}
+.schema-table td:nth-child(2){width:23%;font-family:var(--mono);color:#aab7c4;font-size:10.4px}
+.schema-table td:last-child{color:var(--muted);font-size:11.3px}
+.unique-note{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,.65fr);gap:14px;align-items:start;margin-top:16px}
+.unique-note .callout{margin-top:0}
+
+/* ---------- milestones ---------- */
+.milestone-list{display:flex;flex-direction:column;gap:10px}
+.milestone{
+  --mc:var(--blue);--mt:var(--blue-t);
+  display:grid;grid-template-columns:88px minmax(0,1fr);
+  overflow:hidden;
+  border:1px solid var(--line);
+  border-left:3px solid var(--mc);
+  border-radius:12px;
+  background:var(--panel);
+}
+.milestone.p0{--mc:#a371f7;--mt:#c297ff}
+.milestone.p1{--mc:#4f9cf9;--mt:#7cb6ff}
+.milestone.p2{--mc:#39c5cf;--mt:#69dbe3}
+.milestone.p3{--mc:#d9a521;--mt:#e3b341}
+.milestone.p4{--mc:#3fb950;--mt:#7ee787}
+.ms-badge{display:flex;align-items:center;justify-content:center;border-right:1px solid var(--line);background:rgba(255,255,255,.015);color:var(--mt);font:800 25px/1 var(--mono);letter-spacing:-.05em}
+.ms-body{min-width:0;padding:12px 15px 12px}
+.ms-title{display:flex;flex-wrap:wrap;align-items:center;gap:7px 8px;margin-bottom:4px}
+.ms-title h3{margin:0;color:#fff;font-size:15px;font-weight:690;line-height:1.45}
+.ms-content{margin:0;color:var(--muted);font-size:12px;line-height:1.58}
+.ms-exit{margin-top:7px;padding-top:7px;border-top:1px dashed rgba(63,185,80,.25);color:#b7c3cf;font-size:11.8px;line-height:1.55}
+.ms-exit .tag{margin-right:5px}
+.gate-note{
+  margin-top:12px;padding:12px 14px;
+  border:1.4px dashed rgba(240,101,92,.6);
+  border-radius:11px;
+  background:rgba(240,101,92,.07);
+  color:#f0c5c1;
+  font-size:12px;line-height:1.6;
+}
+.gate-note strong{color:#ffb3ac}
+
+/* ---------- compliance ---------- */
+.rate-note{margin-bottom:10px}
+.ladder-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;align-items:stretch}
+.ladder-card{
+  --lc:#d9a521;--lt:#e3b341;--lb:rgba(217,165,33,.08);
+  position:relative;overflow:hidden;min-width:0;
+  padding:13px 14px 13px 18px;
+  border:1px solid rgba(42,52,65,.9);
+  border-radius:11px;
+  background:linear-gradient(135deg, var(--lb), rgba(21,27,35,.94));
+}
+.ladder-card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--lc)}
+.ladder-card.l1{--lc:#d9a521;--lt:#e3b341;--lb:rgba(217,165,33,.08)}
+.ladder-card.l2{--lc:#e38b2c;--lt:#ffb45a;--lb:rgba(227,139,44,.08)}
+.ladder-card.l3{--lc:#f0655c;--lt:#ff8b84;--lb:rgba(240,101,92,.075)}
+.ladder-card.l4{--lc:#b62324;--lt:#ff9d96;--lb:rgba(182,35,36,.12)}
+.ladder-no{color:var(--lt);font:700 11px/1 var(--mono);letter-spacing:.07em}
+.ladder-card h3{margin:7px 0 0;color:#fff;font-size:14px;font-weight:690;line-height:1.4}
+.ladder-row{margin-top:7px;color:var(--muted);font-size:11.5px;line-height:1.55}
+.ladder-row b{color:#e6edf3;font-weight:620}
+.detect-chips{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0 11px}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:6px 9px;border:1px solid transparent;border-radius:7px;font-size:11.4px;font-weight:620;line-height:1.35}
+.chip .idx{font:650 9.5px/1 var(--mono);opacity:.8}
+.chip.c1{color:#8cc2ff;border-color:rgba(79,156,249,.32);background:rgba(79,156,249,.1)}
+.chip.c2{color:#ffb3ac;border-color:rgba(240,101,92,.32);background:rgba(240,101,92,.09)}
+.chip.c3{color:#e3b341;border-color:rgba(217,165,33,.32);background:rgba(217,165,33,.085)}
+.chip.c4{color:#c297ff;border-color:rgba(163,113,247,.32);background:rgba(163,113,247,.09)}
+.chip.c5{color:#69dbe3;border-color:rgba(57,197,207,.32);background:rgba(57,197,207,.08)}
+.chip.c6{color:#7ee787;border-color:rgba(63,185,80,.32);background:rgba(63,185,80,.085)}
+.chip.c7{color:#ffb45a;border-color:rgba(227,139,44,.32);background:rgba(227,139,44,.085)}
+.detect-grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 18px}
+.detect-grid li{position:relative;padding-left:25px;color:var(--muted);font-size:11.8px;line-height:1.58}
+.detect-grid li::before{content:attr(data-n);position:absolute;left:0;top:1px;color:var(--faint);font:650 10px/1.75 var(--mono)}
+.legal-grid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,.7fr);gap:12px}
+.legal-card{min-width:0;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
+.legal-card h3{margin:0 0 6px;color:#f0f6fc;font-size:13px;font-weight:670;line-height:1.45}
+.legal-card p,.legal-card li{color:var(--muted);font-size:11.8px;line-height:1.6}
+.legal-card ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
+.legal-card li{position:relative;padding-left:13px}
+.legal-card li::before{content:"·";position:absolute;left:2px;top:-1px;color:var(--red-t);font-weight:800}
+.privacy-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.privacy-card{min-width:0;padding:12px 13px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
+.privacy-card h4{margin:6px 0 4px;color:#e8f0f8;font-size:12px;font-weight:660;line-height:1.45}
+.privacy-card p{margin:0;color:var(--muted);font-size:11.5px;line-height:1.56}
+
+/* ---------- metrics table / review ---------- */
+.review-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:14px}
+.review-card{min-width:0;padding:11px 13px 11px 15px;border:1px solid var(--line);border-left:3px solid var(--blue);border-radius:10px;background:var(--panel)}
+.review-card.amber{border-left-color:var(--amber)}
+.review-card.cyan{border-left-color:var(--cyan)}
+.review-card h3{margin:0 0 4px;color:#f0f6fc;font-size:12.3px;font-weight:660;line-height:1.45}
+.review-card p{margin:0;color:var(--muted);font-size:11.6px;line-height:1.58}
+
+/* ---------- questions ---------- */
+.question-list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;counter-reset:q}
+.question-card{counter-increment:q;min-width:0;padding:13px 15px;border:1px solid var(--line);border-left:3px solid rgba(163,113,247,.62);border-radius:11px;background:linear-gradient(135deg, rgba(163,113,247,.055), rgba(21,27,35,.9) 55%)}
+.q-title{display:block;color:#fff;font-size:13px;font-weight:680;line-height:1.45}
+.q-title::before{content:"Q" counter(q) " · ";color:var(--purple-t);font-family:var(--mono);font-size:11.5px;font-weight:650}
+.question-card p{margin:5px 0 0;color:var(--muted);font-size:11.7px;line-height:1.6}
+
+/* ---------- reject ---------- */
+.reject-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.reject-card{display:flex;gap:10px;min-width:0;padding:11px 12px;border:1px solid rgba(240,101,92,.2);border-radius:10px;background:rgba(240,101,92,.045)}
+.reject-card.wide{grid-column:1/-1}
+.reject-x{flex:none;display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;margin-top:1px;border:1px solid rgba(240,101,92,.38);border-radius:50%;background:rgba(240,101,92,.12);color:#ff9a93;font:700 11px/1 var(--mono)}
+.reject-card h4{margin:0 0 3px;color:#f0d3d0;font-size:12.5px;font-weight:650;line-height:1.45}
+.reject-card p{margin:0;color:var(--muted);font-size:11.6px;line-height:1.55}
+
+/* ---------- footer ---------- */
+.doc-footer{
+  display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:26px;
+  margin-top:42px;padding-top:18px;
+  border-top:1px solid var(--line);
+  color:var(--faint);font-size:11.5px;
+}
+.footer-title{margin:0 0 7px;color:#dbe6f1;font-size:13px;font-weight:670;letter-spacing:.01em}
+.change-grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 18px;counter-reset:chg}
+.change-grid li{position:relative;padding-left:22px;color:var(--muted);font-size:11.3px;line-height:1.55;counter-increment:chg}
+.change-grid li::before{content:counter(chg, decimal-leading-zero);position:absolute;left:0;top:0;color:var(--faint);font:600 9.5px/1.85 var(--mono)}
+.colophon p{margin:0 0 6px;color:var(--muted);font-size:11.8px;line-height:1.7}
+.colophon .source-line{color:var(--faint);font:500 10.5px/1.55 var(--mono)}
+.colophon code{font-size:10.4px}
+
+/* ---------- responsive ---------- */
+@media (max-width:1180px){
+  .pain-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .metrics-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .module-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .privacy-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .ladder-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .sensitive-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .facts-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:900px){
+  .page{padding:22px 20px 32px}
+  .doc-header{padding:24px 22px 21px}
+  .section-head{align-items:flex-start;flex-wrap:wrap;gap:5px 14px}
+  .section-meta{text-align:left;white-space:normal}
+  .sensitive-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .why-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media (max-width:719px){
+  .page{padding:14px 14px 28px}
+  .doc-header{padding:20px 16px 18px;border-radius:14px}
+  .doc-header h1{font-size:32px}
+  .subtitle{font-size:13px}
+  .section{margin-top:30px}
+  h2{font-size:21px}
+  .section-head{padding-bottom:9px}
+  .section-meta{font-size:10px}
+  .hero-note{padding:14px 15px}
+  .hero-note p{font-size:15px;line-height:1.7}
+  .metrics-grid,.pain-grid,.module-grid,.schema-grid,.ladder-grid,.privacy-grid,
+  .split,.split-11,.split-12,.two-col,.three-col,.why-grid,.facts-grid,.lanes,.dist-row,
+  .feedback-grid,.review-grid,.question-list,.detect-grid,.legal-grid,.sensitive-grid,
+  .doc-footer,.reject-grid,.unique-note{grid-template-columns:minmax(0,1fr) !important}
+  .module-card.wide,.schema-card.span-2,.span-2,.reject-card.wide{grid-column:auto !important}
+  .redline-list{grid-template-columns:1fr}
+  .pain-card,.metric-card{min-height:0}
+  .flow-shell{padding:11px;border-radius:13px}
+  .milestone{grid-template-columns:58px minmax(0,1fr)}
+  .ms-badge{font-size:19px}
+  .change-grid{grid-template-columns:1fr}
+  .sync-steps{grid-template-columns:1fr}
+  pre.code{font-size:11px}
+  .section-head .title-wrap{align-items:flex-start}
+}
+</style>
+</head>
+<body>
+<div class="page">
+
+<!-- HEADER -->
+<header class="doc-header">
+  <div class="eyebrow"><span class="dot"></span>Product Requirements Document · v0.2</div>
+  <h1>求职投递自动化<span class="h1-slash">/</span><span class="h1-soft">产品需求文档</span></h1>
+  <p class="subtitle">网申为主渠道 · 平台限速补充 · 单一事实源 · 人工把关</p>
+  <div class="header-meta">
+    <span class="tag blue">PRD v0.2</span>
+    <span class="tag green">评审稿</span>
+    <span class="tag amber">Q1–Q7 待确认</span>
+    <span class="tag gray">2026-12-29</span>
+    <span class="tag purple">执行者本人 + 后续协作者</span>
+    <span class="source-chip">源文件 <code>Job_finder/PRD.md</code></span>
+  </div>
+</header>
+
+<!-- CONTENT -->
+<!-- §0 -->
+<section class="section" id="s0">
+  <div class="hero-note">
+    <div class="kicker">§0 · 一句话说明</div>
+    <p><strong>主渠道是网申（form-pilot 填表 + 人工提交），平台批量投递只是补充（get_jobs 限速跑 BOSS / 猎聘）；<code>profile.json</code> 是个人信息的单一事实源，向两端分发；不追求全自动——全自动在合规和效果上都是负收益。</strong></p>
+  </div>
+</section>
+
+<!-- §1 -->
+<section class="section" id="s1">
+  <div class="section-head">
+    <div class="title-wrap"><span class="section-no">§01</span><h2>背景与问题</h2></div>
+    <div class="section-meta">§1 · 两类岗位 / 五条痛点 / 为什么网申为主</div>
+  </div>
+
+  <div class="subhead"><h3>个人求职者面对两类岗位</h3><span class="hint">主矛盾 ≠ 次矛盾</span></div>
+  <div class="two-col">
+    <div class="panel">
+      <div class="metric-top"><span class="tag blue">网申 / ATS · 主要矛盾</span><span class="metric-code">P1</span></div>
+      <h3 class="panel-lead-title">企业官网、Moka、北森、飞书招聘、Workday、Greenhouse、校招官网</h3>
+      <p class="small">每家一套表单，字段大量重复（户籍、档案、紧急联系人、CET、家庭信息）；单份 <strong>15–40 分钟</strong>且容易填错。</p>
+    </div>
+    <div class="panel">
+      <div class="metric-top"><span class="tag amber">招聘平台 · 次要矛盾</span><span class="metric-code">P3</span></div>
+      <h3 class="panel-lead-title">BOSS 直聘、猎聘</h3>
+      <p class="small">逐个搜、逐个点、逐个改招呼语；每天 <strong>1–2 小时</strong>机械劳动。</p>
+    </div>
+  </div>
+
+  <div class="subhead"><h3>五条痛点</h3><span class="hint">P-1 — P-5</span></div>
+  <div class="pain-grid">
+    <div class="pain-card"><div class="pain-no">P-1</div><h3>网申表单重复、耗时长、易错</h3><p>同义字段在不同 ATS 反复出现；单份 15–40 分钟；户籍、档案、声明填错就要返工。</p></div>
+    <div class="pain-card"><div class="pain-no">P-2</div><h3>平台机械劳动</h3><p>BOSS / 猎聘逐个搜、逐个点、逐个改招呼语；每天 1–2 小时。</p></div>
+    <div class="pain-card"><div class="pain-no">P-3</div><h3>同岗多平台重复投递</h3><p>同一公司在官网、BOSS、猎聘重复出现；没有统一去重，容易重复投。</p></div>
+    <div class="pain-card"><div class="pain-no">P-4</div><h3>无台账导致漏跟进</h3><p>错过 HR 消息、面试邀约和截止日期；投了之后没有下一步。</p></div>
+    <div class="pain-card"><div class="pain-no">P-5</div><h3>个人信息散落多处</h3><p>改一处要改四五处；户籍、档案、家庭、联系方式无法两端一致。</p></div>
+  </div>
+
+  <div class="subhead"><h3>为什么网申为主</h3><span class="hint">结论不改写</span></div>
+  <div class="why-grid">
+    <div class="why-card">
+      <h3>岗位质量与转化率更高</h3>
+      <p>企业官网、校招官网与 ATS 是正式批、校招和大量优质岗位的第一入口；相比平台海投，更值得把人工时间投入到逐份网申。</p>
+    </div>
+    <div class="why-card amber">
+      <h3>get_jobs 覆盖面不足以做主渠道</h3>
+      <p>官方文档明确当前只维护 BOSS 和猎聘，51job、智联、拉勾已停止维护；平台渠道只有 <strong>BOSS + 猎聘</strong>，会漏掉大量高质量网申。</p>
+    </div>
+    <div class="why-card green">
+      <h3>所以：主渠道 + 补充</h3>
+      <p><strong>网申是主渠道</strong>：form-pilot 填表 + 人工提交；<strong>平台批量投递只是补充</strong>：get_jobs 限速跑 BOSS / 猎聘；get_jobs 兼作岗位分析数据源。</p>
+    </div>
+  </div>
+
+  <div class="subhead"><h3>已核实的关键事实</h3><span class="hint">错一条即为不合格</span></div>
+  <div class="facts-grid">
+    <div class="fact-card">
+      <div class="fact-head"><h3>get_jobs 平台范围</h3><span class="tag red tiny">已核实</span></div>
+      <p><code>docs/guide/config.md</code>：当前维护 Boss 和猎聘；51job、智联、拉勾已停止维护。</p>
+    </div>
+    <div class="fact-card">
+      <div class="fact-head"><h3>boss_data.deliveryStatus</h3><span class="tag amber tiny">仅 4 值</span></div>
+      <p>未投递 / 已投递 / 已过滤 / 投递失败。没有备注、HR 回复状态、匹配分、<code>next_action</code>。</p>
+    </div>
+    <div class="fact-card">
+      <div class="fact-head"><h3>猎聘 city 字段</h3><span class="tag red tiny">必人工</span></div>
+      <p>antd Select 无 label；form-pilot 任何 pattern 与 adapter 都匹配不到 → 必须人工填。</p>
+    </div>
+    <div class="fact-card">
+      <div class="fact-head"><h3>猎聘画像缺口</h3><span class="tag amber tiny">手工补</span></div>
+      <p>“当前薪资 / 目前状态 / 微信号”在画像中无对应字段；form-pilot 填表时需手工补。</p>
+    </div>
+  </div>
+</section>
+
+<!-- §2 -->
+<section class="section" id="s2">
+  <div class="section-head">
+    <div class="title-wrap"><span class="section-no">§02</span><h2>目标与非目标</h2></div>
+    <div class="section-meta">§2 · G1–G9 / 硬红线</div>
+  </div>
+
+  <div class="subhead"><h3>目标（可度量）</h3><span class="hint">G1 为主目标 · G6 为硬红线</span></div>
+  <div class="metrics-grid">
+    <div class="metric-card is-primary">
+      <div class="metric-top"><span class="metric-code">G1</span><span class="tag blue tiny">主目标</span></div>
+      <div class="metric-name">网申单份人工工时</div>
+      <div class="metric-value">≤ 5 分钟</div>
+      <p class="metric-desc">现 15–40 分钟；从打开网申页到人工点击提交的主动操作时间（不含测评、笔试）。</p>
+    </div>
+    <div class="metric-card is-key">
+      <div class="metric-top"><span class="metric-code">G2</span><span class="tag blue tiny">关键质量</span></div>
+      <div class="metric-name">字段一次填对率（H3 纠错前）</div>
+      <div class="metric-value">≥ 95%</div>
+      <p class="metric-desc">H3 未修改的自动填充字段数 ÷ 自动填充字段总数。</p>
+    </div>
+    <div class="metric-card">
+      <div class="metric-top"><span class="metric-code">G3</span><span class="metric-code">平台补充</span></div>
+      <div class="metric-name">单次有效投递人工工时</div>
+      <div class="metric-value">≤ 20 秒</div>
+      <p class="metric-desc">含确认；H1 勾选 + H2 招呼语 + 启动/监控 + 异常处置，按有效投递数摊薄。</p>
+    </div>
+    <div class="metric-card">
+      <div class="metric-top"><span class="metric-code">G4</span><span class="tag gray tiny">基线</span></div>
+      <div class="metric-name">HR 回复率</div>
+      <div class="metric-value">≥ 纯手动基线</div>
+      <p class="metric-desc">replied ÷ submitted；按同一岗位方向与纯手动样本对比。</p>
+    </div>
+    <div class="metric-card">
+      <div class="metric-top"><span class="metric-code">G5</span><span class="tag gray tiny">结构性</span></div>
+      <div class="metric-name">重复投递率</div>
+      <div class="metric-value">0%</div>
+      <p class="metric-desc">同一岗位跨渠道、跨平台重复投递数 ÷ 已投递数；M2 去重 + 唯一索引拦截。</p>
+    </div>
+    <div class="metric-card is-red">
+      <div class="metric-top"><span class="metric-code">G6</span><span class="tag red tiny">硬红线</span></div>
+      <div class="metric-name">封号 / 限流事件</div>
+      <div class="metric-value">0 次</div>
+      <p class="metric-desc">events 中 limit_hit / captcha / ban_suspected 均计为风控事件；任一出现即停。</p>
+    </div>
+    <div class="metric-card">
+      <div class="metric-top"><span class="metric-code">G7</span><span class="tag gray tiny">可追溯</span></div>
+      <div class="metric-name">投递台账覆盖率</div>
+      <div class="metric-value">100%</div>
+      <p class="metric-desc">所有已提交投递均在 applications 中可追溯，含渠道、工具、时间、状态。</p>
+    </div>
+    <div class="metric-card">
+      <div class="metric-top"><span class="metric-code">G8</span><span class="tag gray tiny">同步</span></div>
+      <div class="metric-name">改一处后两端一致所需操作</div>
+      <div class="metric-value">≤ 2 分钟</div>
+      <p class="metric-desc">改 profile.json + 跑一次同步（三个生成脚本按序执行 + 导入/验证）。</p>
+    </div>
+    <div class="metric-card">
+      <div class="metric-top"><span class="metric-code">G9</span><span class="tag gray tiny">优化闭环</span></div>
+      <div class="metric-name">优化项闭环率</div>
+      <div class="metric-value">≥ 80%</div>
+      <p class="metric-desc">已填写结论的 optimizations ÷ 已记录 optimizations；结论 ∈ 保留 / 回滚 / 继续观察。</p>
+    </div>
+  </div>
+
+  <div class="redline-box">
+    <div class="redline-title">非目标与硬约束（不得被“优化”掉）</div>
+    <ul class="redline-list">
+      <li>网申是主渠道；平台批量投递只是补充；get_jobs 兼作岗位分析数据源。</li>
+      <li>不追求全自动：网申只填不提交，提交必须人工点；HR 消息人工回复。</li>
+      <li>不修改 get_jobs / form-pilot 源码；只做“生成 + 导入”。</li>
+      <li>不用 ghost-job；不做批量注册 / 多账号养号 / 代理 IP 轮换 / 破解验证码 / 简历伪造 / 采集外发他人简历 / 本地数据外发。</li>
+      <li>疑似封号 / 限流 → 全渠道停投 ≥ 72 小时；不换 IP、不用代理、不改 UA、不用指纹浏览器去“绕过”；不注册小号顶替。</li>
+      <li>敏感字段（family / 证件号 / 户籍 / 档案）只进 form-pilot，不同步 get_jobs；招招云同步启动后确认关闭。</li>
+    </ul>
+  </div>
+</section>
+
+<!-- §3 -->
+<section class="section" id="s3">
+  <div class="section-head">
+    <div class="title-wrap"><span class="section-no">§03</span><h2>总体流程</h2></div>
+    <div class="section-meta">§3 · M0 → 双泳道 → M5 → M6 / H1–H4</div>
+  </div>
+  <p class="lead">单一事实源 → 双泳道（左主渠道，右补充渠道）→ 汇合到同一本台账 → 每周复盘闭环。两条回流路：调 M2 规则，或调两端配置。</p>
+
+  <div class="flow-shell">
+    <div class="node source">
+      <div class="node-kicker">M0 · 个人信息单一事实源</div>
+      <h3>profile.json + 简历 + 版本库 + 敏感字段分级</h3>
+      <p>所有个人事实只认这一份；resume_base.pdf / .docx 1–2 页 A4、可选中文本、非扫描件；resume_versions/ 只允许改表述与排序，不得改事实。</p>
+      <div class="mini-chips"><span>profile.json</span><span>resume_base.pdf / .docx</span><span>resume_versions/</span><span>S3 敏感字段 → 仅 form-pilot</span></div>
+    </div>
+
+    <div class="flow-arrow"><span>§6 知识库同步 · 生成 + 导入 · 不改两端源码</span></div>
+
+    <div class="dist-row">
+      <div class="dist-card"><strong>① 主渠道分发 → form-pilot</strong><code>formpilot-backup.json</code>（formpilot-backup v1）· 备份导入 + 简历导入</div>
+      <div class="dist-card"><strong>② 补充渠道分发 → get_jobs</strong><code>ai.introduce</code> / <code>boss_config.sayHi</code> / <code>boss_blacklist</code></div>
+    </div>
+
+    <div class="flow-gap"></div>
+    <div class="lanes">
+      <div class="lane main-lane">
+        <div class="lane-head"><span class="tag blue">P1 · 主渠道</span><h3>网申 / ATS</h3><span class="lane-tool">form-pilot</span></div>
+
+        <div class="node main">
+          <div class="node-kicker">M1 · 岗位来源</div>
+          <h3>官网 / 校招 / ATS</h3>
+          <p>招招 133 家截止表 / 手动 CSV / 官网直连 / 内推录入；按 §4 映射表选择入口。</p>
+          <div class="mini-chips"><span>官网</span><span>校招官网</span><span>Moka</span><span>北森</span><span>飞书招聘</span><span>Workday</span><span>Greenhouse</span></div>
+        </div>
+        <div class="step-arrow" aria-hidden="true">▼</div>
+        <div class="node main">
+          <div class="node-kicker">M2 · 共用规则（自研）</div>
+          <h3>去重 + 匹配打分 + 黑名单</h3>
+          <p>8 维加权 → 0–100 + 可读理由；<strong>≥70 进 H1，&lt;70 丢弃</strong>。job_seen 用 company + title + city 归一化键 + jd_hash。</p>
+          <div class="mini-chips"><span>跨平台同岗算重复</span><span>同公司同岗只投一次</span><span>黑名单拦截</span></div>
+        </div>
+        <div class="step-arrow" aria-hidden="true">▼</div>
+        <div class="node main">
+          <div class="node-kicker">M3a · form-pilot 填表</div>
+          <h3>Preview and fill → 选字段</h3>
+          <p>多值字段用 <strong>▾</strong> 按站点切换；草稿保留 <strong>30 天 / URL</strong>，重开先 <strong>Restore draft</strong>。</p>
+          <div class="mini-chips"><span>只填不提交</span><span>单份 ≤ 5 min</span><span>多值字段 ▾</span></div>
+        </div>
+        <div class="step-arrow" aria-hidden="true">▼</div>
+        <div class="manual">
+          <div class="node-kicker">H3 · 最重要的人工检查点</div>
+          <h3>逐字段核对 → 人工点提交</h3>
+          <p>重点：户籍 / 档案 / 声明 / 紧急联系人 / 证件号；不确定就回查 <code>profile.json</code>。<strong>只填不提交</strong>是硬规则。</p>
+          <div class="mini-chips"><span>每份 ≤ 5 min</span><span>人工点击提交</span></div>
+        </div>
+      </div>
+
+      <div class="lane supp-lane">
+        <div class="lane-head"><span class="tag amber">P3 · 补充渠道</span><h3>招聘平台</h3><span class="lane-tool">get_jobs</span></div>
+
+        <div class="node supp">
+          <div class="node-kicker">M1 · 岗位来源</div>
+          <h3>仅 BOSS + 猎聘</h3>
+          <p>get_jobs 站内搜索；平台渠道只有 BOSS 和猎聘。</p>
+          <div class="mini-chips"><span>BOSS</span><span>猎聘</span><span class="dead">智联</span><span class="dead">51job</span><span class="dead">拉勾</span></div>
+        </div>
+        <div class="step-arrow" aria-hidden="true">▼</div>
+        <div class="node supp">
+          <div class="node-kicker">M2 · 共用打分与黑名单</div>
+          <h3>优先渠道：内推 &gt; 官网网申 &gt; 猎聘 &gt; BOSS</h3>
+          <p>同一套 job_seen、blacklist、0–100 分规则；≥70 才进入待确认列表。</p>
+          <div class="mini-chips"><span>≥70 进 H1</span><span>&lt;70 丢弃</span><span>跨平台去重</span></div>
+        </div>
+        <div class="step-arrow" aria-hidden="true">▼</div>
+        <div class="manual">
+          <div class="node-kicker">H1 · 人工确认</div>
+          <h3>勾选确认</h3>
+          <p><strong>默认不勾选即不投</strong>；逐条核对岗位 / 公司 / 渠道 / 薪资 / 匹配理由；命中限流立即全停。</p>
+        </div>
+        <div class="step-arrow" aria-hidden="true">▼</div>
+        <div class="manual">
+          <div class="node-kicker">H2 · 人工审核</div>
+          <h3>改招呼语</h3>
+          <p>AI / 模板生成后逐条审阅；只允许同一事实的不同表达，<strong>不得改写事实</strong>；不自动回复 HR。</p>
+        </div>
+        <div class="step-arrow" aria-hidden="true">▼</div>
+        <div class="node supp">
+          <div class="node-kicker">M3b · get_jobs 限速投递</div>
+          <h3>BOSS + 猎聘</h3>
+          <p>BOSS 10 / 日（兜底）· 猎聘 20 / 日 · 随机间隔 60–180s · 单次 ≤30 min · 09:00–21:00。</p>
+          <div class="mini-chips"><span>默认不勾选不投</span><span>限流 / 验证码 → 全停</span><span>回写 applications</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="flow-arrow"><span>汇合 · 两渠道写入同一本台账</span></div>
+
+    <div class="node merge">
+      <div class="node-kicker">M5 · 投递台账 &amp; HR 沟通</div>
+      <h3>一本台账，人工回复 HR</h3>
+      <p>所有已提交投递写入 applications；HR 消息人工回复，每日 2 次固定时段，避免“秒回”特征；面试 / Offer 独立记录，反推哪类岗位回复率高。</p>
+      <div class="status-line">
+        <span class="state">new</span><span class="state-sep">→</span>
+        <span class="state">matched</span><span class="state-sep">→</span>
+        <span class="state">confirmed</span><span class="state-sep">→</span>
+        <span class="state">submitted</span><span class="state-sep">→</span>
+        <span class="state">replied</span><span class="state-sep">→</span>
+        <span class="state">interview</span><span class="state-sep">→</span>
+        <span class="state">offer</span><span class="state-sep">/</span>
+        <span class="state">rejected</span><span class="state-sep">/</span>
+        <span class="state">withdrawn</span><span class="state-sep">/</span>
+        <span class="state">expired</span>
+      </div>
+    </div>
+
+    <div class="flow-arrow"><span>每周复盘 · 进入 M6 优化闭环</span></div>
+
+    <div class="node loop">
+      <div class="node-kicker">M6 · 优化台账（新增）</div>
+      <h3>现象 → 假设 → 改动 → 生效日 → 结果 → 结论</h3>
+      <p>数据来源：get_jobs <code>boss_data</code> + 分析页 / 外部 <code>applications</code> / form-pilot <code>mapping-journal</code> · <code>fill-feedback</code> · <code>mapping-history</code> / <code>docs/job-board-fields.md</code> 已知缺口 / H3 纠错记录。</p>
+      <div class="node-note">关键约束：get_jobs 没有备注 / 优化记录字段 → 记录放外部 optimizations，改动落到两端配置。</div>
+    </div>
+
+    <div class="feedback-box">
+      <div class="feedback-head"><span aria-hidden="true">↺</span> 回流两条路</div>
+      <div class="feedback-grid">
+        <div class="feedback-item"><strong>① 调整 M2 规则</strong>打分权重与黑名单；用 interview / offer 数据反推，改动留痕。</div>
+        <div class="feedback-item"><strong>② 调整两端配置</strong>profile.json 字段 / boss_config 筛选与话术 / ai.prompt；不改源码。</div>
+      </div>
+      <p class="feedback-note">每次尽量只改一个变量；结论只写“保留 / 回滚 / 继续观察”；未验证的改动不得写成收益。</p>
+    </div>
+  </div>
+
+  <div class="subhead"><h3>人工检查点 H1–H4</h3><span class="hint">H3 最重要</span></div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>检查点</th><th>触发条件</th><th>人工动作</th><th>约束</th></tr></thead>
+      <tbody>
+        <tr>
+          <td class="id"><strong>H1</strong></td>
+          <td>M2 打分 ≥ 70，进入待确认列表</td>
+          <td>人工勾选确认；逐条核对岗位、公司、渠道、薪资、匹配理由。</td>
+          <td><strong>默认不勾选即不投</strong>；命中限流立即全停。</td>
+        </tr>
+        <tr>
+          <td class="id"><strong>H2</strong></td>
+          <td>生成 / 改写招呼语</td>
+          <td>逐条审核或改写；只允许同一事实的不同表达，不得伪造或夸大。</td>
+          <td>不使用自动回复 HR；事实与 profile.json 一致。</td>
+        </tr>
+        <tr>
+          <td class="id"><strong>H3</strong><br><span class="tag red tiny">最重要</span></td>
+          <td>form-pilot 填表完成、尚未提交</td>
+          <td><strong>逐字段核对 → 人工点击提交</strong>；重点核对户籍、档案、声明、紧急联系人、证件号。</td>
+          <td><strong>只填不提交</strong>；单份 ≤ 5 min；不确定即回查。</td>
+        </tr>
+        <tr>
+          <td class="id"><strong>H4</strong></td>
+          <td>每周复盘</td>
+          <td>对比数据、写结论（保留 / 回滚 / 继续观察）；决定是否调整 M2 权重或两端配置。</td>
+          <td>改动必须留痕；未下结论不得算作闭环。</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+<!-- §4 -->
+<section class="section" id="s4">
+  <div class="section-head">
+    <div class="title-wrap"><span class="section-no">§04</span><h2>工具选型与职责边界</h2></div>
+    <div class="section-meta">§4 · 选型结论 / 判据 / 平台映射 / 不采用清单</div>
+  </div>
+
+  <div class="subhead"><h3>4.1 选型结论表</h3><span class="hint">只用已有可复用工具 + 自研胶水层</span></div>
+  <div class="table-wrap">
+    <table class="wide-table">
+      <thead><tr><th>环节</th><th>工具</th><th>许可</th><th>形态</th><th>定位</th></tr></thead>
+      <tbody>
+        <tr>
+          <td><strong>网申填表（主）</strong></td>
+          <td><code>form-pilot</code></td>
+          <td><span class="tag green">MIT</span></td>
+          <td>Chrome 扩展；数据本地</td>
+          <td>网申<strong>填表</strong>主力；只填不提交，提交由人工点击</td>
+        </tr>
+        <tr>
+          <td><strong>平台批量投递 + 岗位数据源（补充）</strong></td>
+          <td><code>get_jobs</code></td>
+          <td><span class="tag amber">PolyForm Noncommercial</span></td>
+          <td>Java 21 + Spring Boot + Patchright + Next.js GUI + SQLite</td>
+          <td>仅 <strong>BOSS + 猎聘</strong>；限速投递；同时作为岗位分析数据源</td>
+        </tr>
+        <tr>
+          <td>网申截止表</td>
+          <td><code>招招 zhaozhao</code></td>
+          <td><span class="tag green">MIT</span></td>
+          <td>Tauri2 桌面端</td>
+          <td>只用截止表（<strong>133 家招聘源</strong>）+ CSV 导出；投递 / 验证码 / 云同步能力一律停用</td>
+        </tr>
+        <tr>
+          <td>实习僧 / 牛客</td>
+          <td><code>jobs_autoDeliver</code></td>
+          <td><span class="tag green">MIT</span></td>
+          <td>扩展 + Rust exe</td>
+          <td>实验性质，不投主账号</td>
+        </tr>
+        <tr>
+          <td>海外 ATS 备用</td>
+          <td><code>sushi</code></td>
+          <td><span class="tag green">MIT</span></td>
+          <td>Python</td>
+          <td>备用通道；不作为主渠道</td>
+        </tr>
+        <tr>
+          <td>去重 / 打分 / 台账 / 优化 / 同步</td>
+          <td><strong>自研模块</strong></td>
+          <td><span class="tag gray">内部自用</span></td>
+          <td>本地脚本 + SQLite</td>
+          <td>M2、M5、M6 与 §6 三脚本；胶水层，不替代两端工具</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="subhead"><h3>4.2 判据：岗位是否有平台侧统一入口</h3><span class="hint">主渠道 vs 补充渠道</span></div>
+  <div class="table-wrap">
+    <table class="wide-table">
+      <thead><tr><th>对比维度</th><th><span class="tag blue tiny">P1 / P2</span> 网申 / ATS</th><th><span class="tag amber tiny">P3</span> 招聘平台</th></tr></thead>
+      <tbody>
+        <tr>
+          <td><strong>核心判据</strong></td>
+          <td><strong>没有平台侧统一入口</strong>：每家企业各自入口</td>
+          <td><strong>有平台侧统一入口</strong>：平台内统一检索与沟通</td>
+        </tr>
+        <tr>
+          <td>岗位入口</td>
+          <td>企业官网、校招官网、Moka、北森、飞书招聘、Workday、Greenhouse</td>
+          <td><strong>BOSS 直聘、猎聘</strong>（本次仅这两家）</td>
+        </tr>
+        <tr>
+          <td>表单结构</td>
+          <td>每家一套表单；字段大量重复，命名与控件不同</td>
+          <td>平台统一页面；脚本适配一套可复用</td>
+        </tr>
+        <tr>
+          <td>登录方式</td>
+          <td>逐家注册 / 登录，站点各异（执行前逐站确认）</td>
+          <td>平台账号；get_jobs 扫码登录；<strong>猎聘仅微信扫码且账号需绑定微信</strong></td>
+        </tr>
+        <tr>
+          <td>自动化可行性</td>
+          <td>填表可以自动化；<strong>提交必须人工</strong>（form-pilot 只填不提交）</td>
+          <td>可批量，但直接处于平台风控面，只能<strong>限速 + 人工确认</strong></td>
+        </tr>
+        <tr>
+          <td>人工投入</td>
+          <td><strong>约 5 min / 份</strong></td>
+          <td><strong>约 20 s / 次（含确认）</strong></td>
+        </tr>
+        <tr>
+          <td>典型场景</td>
+          <td>腾讯 / 字节 / 银行 / 国企 / 外企官网、校招网申、Workday、Greenhouse</td>
+          <td><strong>BOSS 直聘、猎聘</strong></td>
+        </tr>
+        <tr>
+          <td>渠道定位</td>
+          <td><strong>主渠道</strong></td>
+          <td><strong>补充 / 兜底，限速模式</strong></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="subhead"><h3>平台 → 渠道映射表</h3><span class="hint">执行时照这张表走</span></div>
+  <div class="table-wrap">
+    <table class="wide-table">
+      <thead><tr><th>平台 / 入口</th><th>渠道优先级与定位</th><th>工具</th><th>执行方式</th></tr></thead>
+      <tbody>
+        <tr><td><strong>企业官网网申</strong></td><td><span class="tag blue">P1 主</span></td><td><code>form-pilot</code></td><td>填表 → H3 逐字段核对 → 人工提交</td></tr>
+        <tr><td><strong>校招官网</strong></td><td><span class="tag blue">P1 主</span></td><td><code>form-pilot</code></td><td>填表 → H3 逐字段核对 → 人工提交</td></tr>
+        <tr><td>内推 / 邮件 / 微信群 / 公众号</td><td><span class="tag blue">P1 主（纯人工）</span></td><td>纯人工</td><td>不接自动化；只录入台账</td></tr>
+        <tr><td>海外 ATS（Workday、Greenhouse 等）</td><td><span class="tag cyan">P2 主</span></td><td><code>sushi</code> 备用</td><td>备用通道；按站点逐个确认</td></tr>
+        <tr><td><strong>猎聘</strong></td><td><span class="tag amber">P3 补充</span></td><td><code>get_jobs</code></td><td>限速；仅微信扫码，账号需绑定微信</td></tr>
+        <tr><td><strong>BOSS 直聘</strong></td><td><span class="tag amber">P3 补充（兜底，限速模式）</span></td><td><code>get_jobs</code></td><td>日上限 10；保守方案为全程手动</td></tr>
+        <tr><td>实习僧 / 牛客</td><td><span class="tag gray">P4 实验</span></td><td><code>jobs_autoDeliver</code></td><td>不投主账号；不作为常规渠道</td></tr>
+        <tr class="deprecated"><td>智联招聘</td><td>已停止维护，不投入</td><td>—</td><td>不启用</td></tr>
+        <tr class="deprecated"><td>前程无忧（51job）</td><td>已停止维护，不投入</td><td>—</td><td>不启用</td></tr>
+        <tr class="deprecated"><td>拉勾</td><td>已停止维护，不投入</td><td>—</td><td>不启用</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="callout blue">
+    <span class="tag blue tiny">依据出处</span>
+    get_jobs 官方 <code>docs/guide/config.md</code> 明确“当前维护 Boss 和猎聘，51job、智联、拉勾已停止维护”；招招仅取截止表 + CSV 导出。<strong>因此平台渠道只有 BOSS + 猎聘。</strong>
+  </div>
+
+  <div class="subhead"><h3>4.3 不采用清单及理由</h3><span class="hint">不用、不接、不改</span></div>
+  <div class="reject-grid">
+    <div class="reject-card">
+      <span class="reject-x">×</span>
+      <div><h4>ghost-job</h4><p>闭源、仓库无源码；需读取简历与 BOSS 登录态 → 不安装、不接入。网申只用 form-pilot，平台只用 get_jobs。</p></div>
+    </div>
+    <div class="reject-card">
+      <span class="reject-x">×</span>
+      <div><h4>ghost-job 自动回复 HR</h4><p>闭源，且容易答错、直接被 HR 拉黑或举报 → HR 消息一律人工回复，每日 2 次固定时段。</p></div>
+    </div>
+    <div class="reject-card">
+      <span class="reject-x">×</span>
+      <div><h4>招招的自动投递控制台 / 短信验证码 APK / 语音助手 / 云同步</h4><p>★0、2026-12-15 建仓、v1.0.1；含完整云同步服务端与 APK 推送链路 → 只用截止表 + CSV 导出，启动后确认云同步关闭。</p></div>
+    </div>
+    <div class="reject-card">
+      <span class="reject-x">×</span>
+      <div><h4>jobs_autoDeliver 自动投递</h4><p>★2、2026-12-12 建仓；实验性质 → 不投主账号，仅 P4 实验，不作常规渠道。</p></div>
+    </div>
+    <div class="reject-card wide">
+      <span class="reject-x">×</span>
+      <div><h4>修改 get_jobs / form-pilot 源码</h4><p>get_jobs 为 PolyForm 非商用协议，改源码有上游更新冲突；form-pilot 是 WXT 扩展，改了无法从 Chrome 商店自动更新。→ 只做“生成 + 导入”，配置写库前先备份。</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- §5 -->
+<section class="section" id="s5">
+  <div class="section-head">
+    <div class="title-wrap"><span class="section-no">§05</span><h2>模块需求 M0–M6</h2></div>
+    <div class="section-meta">§5 · 目的 / 做什么 / 已知边界 / 验收</div>
+  </div>
+
+  <div class="module-grid">
+    <article class="module-card module-m0">
+      <div class="module-top"><span class="tag purple">M0</span><span class="module-stage">基础设施 · 最先做</span></div>
+      <h3>个人信息单一事实源</h3>
+      <p class="module-purpose"><strong>目的：</strong>让所有渠道只认一份事实，消灭“改一处要改四五处”。</p>
+      <div class="module-block">
+        <h4>做什么</h4>
+        <ul class="module-list">
+          <li><code>profile.json</code>：全部个人信息的唯一权威文件。</li>
+          <li><code>resume_base.pdf</code> + <code>.docx</code>：1–2 页 A4，文本可选中，<strong>非扫描件</strong>。</li>
+          <li><code>resume_versions/</code>：按方向保存；只允许改表述与排序，<strong>不得改事实</strong>，记录 diff。</li>
+          <li>字段分组：基本信息 / 联系方式与地址 / 户籍与档案 / 应届与学历 / 紧急联系人 / 家庭与声明 / 求职意向 / 业务专长 / 教育背景 / 工作经历。</li>
+          <li>敏感分级：family、证件号、户籍、档案只进 form-pilot。</li>
+        </ul>
+      </div>
+      <div class="module-block"><h4>已知边界</h4><p><code>profile.json</code> 是事实源，不是模板生成器；任何“优化表达”都不能改变事实、时间、学历、薪资期望。</p></div>
+      <div class="accept"><span class="tag green tiny accept-label">验收</span><p>任取 3 家不同 ATS 网申，form-pilot 一次填完，人工纠错 ≤ 5 个字段。</p></div>
+    </article>
+
+    <article class="module-card module-m1">
+      <div class="module-top"><span class="tag cyan">M1</span><span class="module-stage">岗位采集</span></div>
+      <h3>一个岗位池，两个来源</h3>
+      <p class="module-purpose"><strong>目的：</strong>把主渠道与补充渠道的岗位收进一个可评分、可追溯的池子。</p>
+      <div class="module-block">
+        <h4>做什么</h4>
+        <ul class="module-list">
+          <li>主渠道：招招 133 家截止表 / 手动 CSV + 官网直连 + 内推录入。</li>
+          <li>补充渠道：get_jobs 站内搜索 BOSS / 猎聘。</li>
+          <li>统一入 <code>jobs</code> 表；每条必须有 <code>jd_text</code>（打分用）与 <code>job_url</code>。</li>
+        </ul>
+      </div>
+      <div class="module-block"><h4>已知边界</h4><p>平台岗位范围仅 BOSS + 猎聘；智联 / 51job / 拉勾已停止维护，不采集、不投入。</p></div>
+      <div class="accept"><span class="tag green tiny accept-label">验收</span><p>入池岗位 100% 具备 source_platform、company、title、city、job_url、jd_text；无 JD 不得进入 M2。</p></div>
+    </article>
+
+    <article class="module-card module-m2">
+      <div class="module-top"><span class="tag blue">M2</span><span class="module-stage">自研 · 不依赖任何脚本</span></div>
+      <h3>去重与匹配打分</h3>
+      <p class="module-purpose"><strong>目的：</strong>决定“投什么”。脚本只负责“投”，不负责“投什么”；这是唯一直接决定投递质量的环节。</p>
+      <div class="module-block">
+        <h4>做什么</h4>
+        <ul class="module-list">
+          <li>去重：<code>job_seen</code> 用 company + title + city 归一化键 + <code>jd_hash</code>；跨平台同岗算重复，同公司同岗只投一次。</li>
+          <li>黑名单：company / keyword / recruiter / job；薪资下限、学历不符按 profile.json 硬过滤。</li>
+          <li>打分：技能 · 经历 · 学历 · 地点 · 薪资 · 时间 · 方向 · 公司类型，8 维加权，输出 0–100 + 可读理由；<code>round(100 × Σ(wᵢ × sᵢ) / Σwᵢ)</code>，首版等权（各 1/8），M6 按回复 / 面试调整。</li>
+          <li><strong>≥70 进 H1 待确认列表，&lt;70 丢弃</strong>。</li>
+          <li>示例：“匹配 82：React 组件库经验命中；缺自动化测试经验，需确认占比”。</li>
+        </ul>
+      </div>
+      <div class="module-block"><h4>已知边界</h4><p>分数只做辅助决策，不替代 H1 人工确认；无 JD 无法可靠评分，不入池。</p></div>
+      <div class="accept"><span class="tag green tiny accept-label">验收</span><p>同公司同岗跨平台只保留 1 条可投递记录；黑名单 100% 拦截；≥70 分均有 match_reason；重复投递率 = 0%。</p></div>
+    </article>
+
+    <article class="module-card module-m3a">
+      <div class="module-top"><span class="tag blue">M3a</span><span class="module-stage">主渠道 · form-pilot</span></div>
+      <h3>网申填表：只填不提交</h3>
+      <p class="module-purpose"><strong>目的：</strong>把网申单份人工工时从 15–40 分钟降到 ≤ 5 分钟，同时保留人工最终把关。</p>
+      <div class="module-block">
+        <h4>做什么</h4>
+        <ul class="module-list">
+          <li>前置：安装 form-pilot 扩展；<code>profile.json</code> 已同步；简历 PDF 可导入。</li>
+          <li>流程：打开网申页 → <strong>Preview and fill</strong> → 选字段 → <strong>H3 逐字段核对</strong> → 人工点击提交。</li>
+          <li>多值字段用 <strong>▾</strong> 按站点切换。</li>
+          <li>草稿保留 <strong>30 天 / URL</strong>；重开先 <strong>Restore draft</strong>。</li>
+        </ul>
+      </div>
+      <div class="module-block"><h4>已知边界</h4><p>猎聘 <code>city</code> 是 antd Select，无 label，pattern / adapter 都匹配不到 → <strong>必须人工填</strong>；猎聘“当前薪资 / 目前状态 / 微信号”画像中无对应字段 → 手工补。只填不提交是硬规则；不绕过平台校验。</p></div>
+      <div class="accept"><span class="tag green tiny accept-label">验收</span><p>单份 ≤ 5 分钟；一次填对率 ≥ 95%；H3 前无自动提交；连续 2 周零错投（P1 出口）。</p></div>
+    </article>
+
+    <article class="module-card module-m3b wide">
+      <div class="module-top"><span class="tag amber">M3b</span><span class="module-stage">补充渠道 · 唯一有风控面的阶段</span></div>
+      <h3>get_jobs 限速投递（仅 BOSS + 猎聘）</h3>
+      <p class="module-purpose"><strong>目的：</strong>在可控风控暴露下补充平台机会，并把岗位画像数据带回 M6。</p>
+      <div class="module-block">
+        <h4>做什么</h4>
+        <ul class="module-list">
+          <li>前置：JDK 21 + Gradle；扫码登录（猎聘仅微信扫码且账号需绑定微信）；<code>ai.introduce</code> 已同步。</li>
+          <li>流程：M2 待投列表 → 导入 → <strong>H1 勾选确认</strong>（默认不勾选即不投）→ <strong>H2 生成 / 改招呼语</strong> → 限速执行 → 回写 <code>applications</code>。</li>
+          <li>必须启用：日上限 BOSS <strong>10</strong>（兜底）/ 猎聘 <strong>20</strong>；随机间隔 60–180s；单次 ≤30 min；仅 09:00–21:00。</li>
+          <li><code>boss_config.waitTime</code> 保持默认不调低；<code>allowRepeatChat</code> 默认关闭。</li>
+          <li>命中限流 / 频繁验证码 → <strong>立即全停，不重试、不换 IP、不改参数重跑</strong>。</li>
+        </ul>
+      </div>
+      <div class="module-block"><h4>已知边界</h4><p>平台风控阈值不公开；相关描述均为<strong>基于公开资料与社区反馈的推断</strong>；任何参数只能降强度，不能用于绕过平台管控。</p></div>
+      <div class="accept"><span class="tag green tiny accept-label">验收</span><p>单次有效投递人工工时 ≤ 20 秒（含确认）；每次有效投递都有 applications 记录；P3 连续 7 天零风控事件；回复率不低于纯手动基线。</p></div>
+    </article>
+
+    <article class="module-card module-m4">
+      <div class="module-top"><span class="tag cyan">M4</span><span class="module-stage">网申截止日历</span></div>
+      <h3>只用截止表与 CSV</h3>
+      <p class="module-purpose"><strong>目的：</strong>不再错过网申截止日期，优先保证主渠道的时效性。</p>
+      <div class="module-block">
+        <h4>做什么</h4>
+        <ul class="module-list">
+          <li>只用招招截止表（<strong>133 家招聘源</strong>）+ CSV 导出。</li>
+          <li>停用自动投递控制台 / 短信验证码 APK / 语音助手 / 云同步。</li>
+          <li>启动后<strong>确认云同步处于关闭状态</strong>。</li>
+          <li>兜底手动 CSV 日历（公司 / 岗位 / 截止日 / 状态 / 链接），每周一 review。</li>
+        </ul>
+      </div>
+      <div class="module-block"><h4>已知边界</h4><p>招招在本项目中只是数据源，不承担投递；自动投递 / 验证码 / 云同步一律停用。</p></div>
+      <div class="accept"><span class="tag green tiny accept-label">验收</span><p>招招云同步确认关闭；已采集且给出截止日的岗位 100% 入历；每周一完成一次 review；无截止日遗漏。</p></div>
+    </article>
+
+    <article class="module-card module-m5">
+      <div class="module-top"><span class="tag green">M5</span><span class="module-stage">投递台账 &amp; HR 沟通</span></div>
+      <h3>统一台账，人工回复</h3>
+      <p class="module-purpose"><strong>目的：</strong>统一记录所有投递与后续动作，防止漏跟进，并为 M2 提供反馈数据。</p>
+      <div class="module-block">
+        <h4>做什么</h4>
+        <ul class="module-list">
+          <li><code>applications</code> 状态机：new → matched → confirmed → submitted → replied → interview → offer / rejected / withdrawn / expired。</li>
+          <li>HR 消息<strong>人工回复</strong>，每日 <strong>2 次固定时段</strong>，避免“秒回”特征。</li>
+          <li>面试 / Offer 独立记录；反推哪类岗位回复率高 → 迭代 M2 权重。</li>
+          <li>记录 channel、tool、resume_version、greeting_text、submitted_by、next_action 与到期日。</li>
+        </ul>
+      </div>
+      <div class="module-block"><h4>已知边界</h4><p>get_jobs 的 <code>boss_data.deliveryStatus</code> 没有备注、HR 回复状态、匹配分、<code>next_action</code> → 这些信息全部放外部 applications，不依赖 get_jobs 代管。</p></div>
+      <div class="accept"><span class="tag green tiny accept-label">验收</span><p>已投递岗位台账覆盖率 100%；进行中记录必须填写 next_action 与 next_action_due；HR 回复 100% 人工；面试 / Offer 独立记录。</p></div>
+    </article>
+
+    <article class="module-card module-m6">
+      <div class="module-top"><span class="tag green">M6</span><span class="module-stage">新增 · 每周一次</span></div>
+      <h3>优化台账与闭环</h3>
+      <p class="module-purpose"><strong>目的：</strong>把“感觉没效果”变成可复盘的实验；解决 get_jobs 没有备注 / 优化记录字段的问题。</p>
+      <div class="module-block">
+        <h4>做什么</h4>
+        <ul class="module-list">
+          <li>字段：id / phenomenon / hypothesis / change_desc / change_target / effective_date / result / conclusion / created_at。</li>
+          <li>phenomenon 必须带数据，例如“猎聘投递 40 个，回复 1 个”。</li>
+          <li>结论：<strong>保留 · 回滚 · 继续观察</strong>；change_target：profile.json 字段 / boss_config.xxx / boss_blacklist / ai.prompt / M2 权重 / 网申流程。</li>
+          <li>5 类数据来源：boss_data + 分析页；applications；mapping-journal / fill-feedback / mapping-history；docs/job-board-fields.md 已知缺口；H3 纠错记录。</li>
+          <li>闭环：观察指标 → 写现象与假设 → 改配置（不改源码）→ 记生效日 → 下周对比 → 结论 → 回流 M2 权重。</li>
+        </ul>
+      </div>
+      <div class="module-block"><h4>已知边界</h4><p>每次尽量只改一个变量；未验证前不得写成收益；不得触碰 get_jobs / form-pilot 源码。</p></div>
+      <div class="accept"><span class="tag green tiny accept-label">验收</span><p>闭环率 ≥ 80%（G9）；每条优化记录有 change_target 与结论；有效改动全部落在两端配置或 M2 规则。</p></div>
+    </article>
+  </div>
+
+  <div class="subhead"><h3>M6 数据来源（5 类）</h3><span class="hint">只读汇总 · 结论回写优化台账</span></div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>数据源</th><th>提供什么</th><th>在 M6 中的用途</th></tr></thead>
+      <tbody>
+        <tr><td><code>boss_data</code> + 分析页</td><td>公司 / 岗位 / 薪资 / HR 活跃状态 / 行业 / 融资阶段 / 规模 / 投递状态</td><td>岗位画像与回复率分组；HR 回复状态以外部 <code>applications</code> 为准</td></tr>
+        <tr><td><code>applications</code> 表</td><td>submitted / hr_replied_at / interview / offer / next_action</td><td>回复率、面试转化、闭环结果的主数据</td></tr>
+        <tr><td>form-pilot <code>mapping-journal</code> / <code>fill-feedback</code> / <code>mapping-history</code></td><td>填表反馈、字段映射历史</td><td>定位 H3 高频纠错与字段缺口</td></tr>
+        <tr><td>form-pilot <code>docs/job-board-fields.md</code></td><td>已知字段缺口</td><td>判断是工具限制还是 <code>profile.json</code> 缺字段</td></tr>
+        <tr><td>H3 纠错记录</td><td>人工核对时改过哪些字段</td><td>修正 <code>profile.json</code> / mapping，计入 G2</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="subhead"><h3>M3b 可用配置表（get_jobs）</h3><span class="hint">只改配置，不改源码</span></div>
+  <div class="table-wrap config-panel">
+    <table class="wide-table">
+      <thead><tr><th>配置项</th><th>作用 / 取值要求</th><th>执行约束</th></tr></thead>
+      <tbody>
+        <tr>
+          <td><code>boss_config.keywords</code> / <code>cityCode</code> / <code>industry</code> / <code>jobType</code> / <code>experience</code> / <code>degree</code> / <code>salary</code> / <code>scale</code> / <code>stage</code></td>
+          <td>搜索与筛选条件</td>
+          <td>只按 <code>profile.json</code> 与目标岗位设定；不擅自扩大范围</td>
+        </tr>
+        <tr>
+          <td><code>boss_config.expectedSalaryMin</code> / <code>expectedSalaryMax</code></td>
+          <td>期望薪资范围</td>
+          <td>与 <code>profile.intention.expected_salary</code> 一致；不虚报</td>
+        </tr>
+        <tr>
+          <td><code>boss_config.sayHi</code></td>
+          <td><strong>AI 返回为空时的兜底招呼语</strong></td>
+          <td><strong>不预留会中断投递</strong>；与 <code>profile.greeting</code> 同步；H2 审核</td>
+        </tr>
+        <tr>
+          <td><code>boss_config.enableAi</code></td>
+          <td>AI 生成招呼语开关</td>
+          <td>开启后仍需 H2 人工审核，禁止直接群发</td>
+        </tr>
+        <tr>
+          <td><code>boss_config.sendImgResume</code></td>
+          <td>发送简历图片</td>
+          <td>只用 M0 生成的版本；发送前核对事实</td>
+        </tr>
+        <tr>
+          <td><code>boss_config.allowRepeatChat</code> / <code>repeatChatMessages</code></td>
+          <td>再次触达已沟通 HR</td>
+          <td><strong>默认关闭</strong>；避免骚扰已沟通 HR</td>
+        </tr>
+        <tr>
+          <td><code>boss_config.filterDeadHr</code> / <code>deadStatus</code></td>
+          <td>过滤不活跃 HR</td>
+          <td>减少无效投递；阈值按工具默认</td>
+        </tr>
+        <tr>
+          <td><code>boss_config.waitTime</code> / <code>debugger</code></td>
+          <td>降速 / 调试参数</td>
+          <td><strong>不要调低</strong>；不用于绕过平台检测</td>
+        </tr>
+        <tr>
+          <td><code>boss_blacklist</code></td>
+          <td>company / recruiter / job 三粒度</td>
+          <td>带原因；支持自学习（HR 回“不合适 / 已招满”自动拉黑）；人工复核</td>
+        </tr>
+        <tr>
+          <td><code>ai.introduce</code></td>
+          <td>AI 使用的个人介绍</td>
+          <td>从 <code>profile.intro</code> 生成并同步；只写事实</td>
+        </tr>
+        <tr>
+          <td><code>ai.prompt</code></td>
+          <td>招呼语生成提示</td>
+          <td>与 <code>profile.json</code> 同步核对；改动走 M6；不得添加不实事实</td>
+        </tr>
+        <tr>
+          <td><code>config</code> KV</td>
+          <td>其他运行配置键值</td>
+          <td>每次变更记入 optimizations；写前备份</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="two-col mt-12">
+    <div class="callout amber flush-top">
+      <span class="tag amber tiny">必须启用</span><strong>运行约束：只可降强度，不可绕过平台管控</strong>
+      <div class="mini-chips">
+        <span>BOSS 10 / 日</span><span>猎聘 20 / 日</span><span>间隔 60–180s 随机</span><span>单次 ≤30 min</span><span>09:00–21:00</span><span>waitTime 不调低</span><span>allowRepeatChat 关闭</span>
+      </div>
+      <p class="small mt-7">命中限流 / 频繁验证码 → <strong>立即全停</strong>，不重试、不换 IP、不改参数重跑。</p>
+    </div>
+    <div class="panel">
+      <div class="metric-top"><span class="tag cyan">数据源价值</span><span class="metric-code">boss_data → M6</span></div>
+      <p class="small">含 <code>companyName</code> / <code>jobName</code> / <code>salary</code> / <code>hrName</code> / <code>hrActiveStatus</code> / <code>deliveryStatus</code> / <code>jobDescription</code> / <code>jobUrl</code> / <code>industry</code> / <code>financingStage</code> / <code>companyScale</code>，供 M6 做回复率与岗位画像分析。</p>
+      <p class="small mt-6 text-faint">deliveryStatus 只有 4 个值，<strong>没有 HR 回复状态</strong>；回复数据以外部 <code>applications.hr_replied_at</code> 为准。</p>
+    </div>
+  </div>
+</section>
+<!-- §6 -->
+<section class="section" id="s6">
+  <div class="section-head">
+    <div class="title-wrap"><span class="section-no">§06</span><h2>知识库同步</h2></div>
+    <div class="section-meta">§6 · profile.json / 三脚本 / 备份格式 / 写入点 / 敏感文件</div>
+  </div>
+
+  <div class="subhead"><h3>6.1 profile.json 字段树与敏感分级</h3><span class="hint">单一事实源 · 事实不可改写</span></div>
+  <div class="split">
+    <pre class="code"><span class="c">// profile.json · 字段树（S = 敏感字段）</span>
+{
+  <span class="k">"basic"</span>: {
+    <span class="k">"name"</span>: <span class="v">"…"</span>, <span class="k">"gender"</span>: <span class="v">"…"</span>, <span class="k">"birthday"</span>: <span class="v">"…"</span>,
+    <span class="k">"political_status"</span>: <span class="v">"…"</span>, <span class="k">"phone"</span>: <span class="v">"…"</span>,
+    <span class="k">"email"</span>: <span class="v">"…"</span>, <span class="k">"wechat"</span>: <span class="v">"…"</span>, <span class="k">"current_city"</span>: <span class="v">"…"</span>
+  },
+  <span class="k">"address"</span>: {
+    <span class="k">"mailing_address"</span>: <span class="v">"…"</span>, <span class="k">"postal_code"</span>: <span class="v">"…"</span>,
+    <span class="s">"hukou"</span>: <span class="s">"…"</span>, <span class="s">"archive_location"</span>: <span class="s">"…"</span>
+  },
+  <span class="k">"education"</span>: [{ <span class="k">"school"</span>: <span class="v">"…"</span>, <span class="k">"degree"</span>: <span class="v">"…"</span>, <span class="k">"major"</span>: <span class="v">"…"</span>, <span class="k">"start"</span>: <span class="v">"YYYY-MM"</span>, <span class="k">"end"</span>: <span class="v">"YYYY-MM"</span> }],
+  <span class="k">"experience"</span>: [{ <span class="k">"company"</span>: <span class="v">"…"</span>, <span class="k">"title"</span>: <span class="v">"…"</span>, <span class="k">"start"</span>: <span class="v">"YYYY-MM"</span>, <span class="k">"end"</span>: <span class="v">"YYYY-MM"</span>, <span class="k">"summary"</span>: <span class="v">"…"</span> }],
+  <span class="k">"projects"</span>: [{ <span class="k">"name"</span>: <span class="v">"…"</span>, <span class="k">"role"</span>: <span class="v">"…"</span>, <span class="k">"start"</span>: <span class="v">"YYYY-MM"</span>, <span class="k">"end"</span>: <span class="v">"YYYY-MM"</span>, <span class="k">"summary"</span>: <span class="v">"…"</span> }],
+  <span class="k">"skills"</span>: [{ <span class="k">"name"</span>: <span class="v">"…"</span>, <span class="k">"level"</span>: <span class="v">"…"</span> }],
+  <span class="k">"intention"</span>: { <span class="k">"role"</span>: <span class="v">"…"</span>, <span class="k">"expected_salary"</span>: <span class="v">"…"</span>, <span class="k">"available_from"</span>: <span class="v">"…"</span>, <span class="k">"locations"</span>: [<span class="v">"…"</span>] },
+  <span class="s">"family"</span>: {
+    <span class="s">"emergency_contact"</span>: { <span class="s">"name"</span>: <span class="s">"…"</span>, <span class="s">"relation"</span>: <span class="s">"…"</span>, <span class="s">"phone"</span>: <span class="s">"…"</span> },
+    <span class="s">"members"</span>: [{ <span class="s">"relation"</span>: <span class="s">"…"</span>, <span class="s">"name"</span>: <span class="s">"…"</span> }],
+    <span class="s">"declaration_preference"</span>: <span class="s">"…"</span>
+  },
+  <span class="s">"idcard"</span>: { <span class="s">"number"</span>: <span class="s">"…"</span> },
+  <span class="k">"intro"</span>: <span class="v">"…"</span>, <span class="c">// → get_jobs ai.introduce</span>
+  <span class="k">"greeting"</span>: <span class="v">"…"</span> <span class="c">// → get_jobs boss_config.sayHi</span>
+}</pre>
+    <div>
+      <div class="tier-list">
+        <div class="tier">
+          <span class="tag red tiny">S3 高敏</span>
+          <h4>只进 form-pilot，不同步 get_jobs</h4>
+          <p><code>family</code>、<code>idcard.number</code>、<code>address.hukou</code>、<code>address.archive_location</code>。</p>
+        </div>
+        <div class="tier">
+          <span class="tag amber tiny">S2 联系信息</span>
+          <h4>仅本地可审计工具与本人简历</h4>
+          <p><code>basic.phone</code> / <code>email</code> / <code>wechat</code>、<code>address.mailing_address</code> / <code>postal_code</code>；脚本不写入 get_jobs 配置 / 话术字段。</p>
+        </div>
+        <div class="tier">
+          <span class="tag green tiny">S1 可分发</span>
+          <h4>可生成两端配置与简历版本</h4>
+          <p>公开背景、教育、经历、项目、技能、求职意向、<code>intro</code>、<code>greeting</code>；只允许同一事实的不同表达。</p>
+        </div>
+      </div>
+      <div class="output-map">
+        <div class="output-line"><code>intro</code><span class="map-arrow">→</span> get_jobs <code>ai.introduce</code></div>
+        <div class="output-line"><code>greeting</code><span class="map-arrow">→</span> get_jobs <code>boss_config.sayHi</code></div>
+      </div>
+    </div>
+  </div>
+  <div class="callout blue">原则：同一事实可以换表达；<strong>不得改事实</strong>（时间、学历、薪资、经历、身份）。</div>
+
+  <div class="subhead"><h3>6.2 三个生成脚本</h3><span class="hint">生成 + 导入 · 不写内部存储</span></div>
+  <div class="table-wrap">
+    <table class="wide-table">
+      <thead><tr><th>脚本</th><th>输入</th><th>输出</th><th>目标端接口</th></tr></thead>
+      <tbody>
+        <tr>
+          <td><code>gen_formpilot.py</code></td>
+          <td><code>profile.json</code> + 现有 form-pilot 备份</td>
+          <td><code>formpilot-backup.json</code>（formpilot-backup v1）</td>
+          <td>form-pilot 备份导入（生成后由用户导入）</td>
+        </tr>
+        <tr>
+          <td><code>gen_resume.py</code></td>
+          <td><code>profile.json</code> + 简历底稿 / 模板</td>
+          <td><code>resume_base.pdf</code> / <code>.docx</code> / <code>.jpg</code></td>
+          <td>form-pilot 简历导入 + get_jobs <code>sendImgResume</code></td>
+        </tr>
+        <tr>
+          <td><code>gen_getjobs.py</code></td>
+          <td><code>profile.json</code>（含 <code>intro</code> / <code>greeting</code>）</td>
+          <td>写 <code>./db/getjobs.db</code> 或 REST <code>http://127.0.0.1:9527</code></td>
+          <td>get_jobs 配置 / 数据写入点</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="two-col mt-12">
+    <div class="panel">
+      <div class="metric-top"><span class="tag blue">同步顺序</span><span class="metric-code">一次同步</span></div>
+      <ol class="sync-steps">
+        <li>改 <code>profile.json</code>，记录本次 <code>profile_version</code>（版本号 / 内容哈希）。</li>
+        <li>按序运行三个生成脚本；任一校验失败即停止。</li>
+        <li>在 form-pilot 中导入 <code>formpilot-backup.json</code>。</li>
+        <li>启动 / 刷新 get_jobs，回读验证配置（配置需重启 / 刷新才生效）。</li>
+        <li>写入 <code>sync_log</code>；写库前自动备份带时间戳副本。</li>
+      </ol>
+    </div>
+    <div class="callout green flush-top">
+      <span class="tag green tiny">验收 G8</span><strong>≤ 2 分钟、可 diff、可回滚</strong>
+      <p class="small mt-6">改一处 → 两端生效 ≤ 2 分钟；敏感字段未进入 get_jobs；失败从带时间戳备份回滚。</p>
+    </div>
+  </div>
+
+  <div class="subhead"><h3>6.3 form-pilot 备份格式与简历导入限制</h3><span class="hint">v1 · 上游变更记入 R9</span></div>
+  <div class="split-11">
+    <div>
+      <p class="code-caption">form-pilot 备份格式 · formpilot-backup v1</p>
+      <pre class="code"><span class="c">// </span><span class="p">lib/storage/backup.ts</span>
+<span class="c">// exportFullBackup() → importBackupJson()</span>
+{
+  <span class="k">"format"</span>: <span class="v">"formpilot-backup"</span>,
+  <span class="k">"version"</span>: <span class="v">1</span>,
+  <span class="k">"exportedAt"</span>: <span class="v">"ISO-8601"</span>,
+  <span class="k">"resumes"</span>: [ ... ],
+  <span class="k">"activeResumeId"</span>: <span class="v">"…"</span>,
+  <span class="k">"settings"</span>: { ... },
+  <span class="k">"formEntries"</span>: [ ... ],
+  <span class="k">"fieldDomainPrefs"</span>: { ... },
+  <span class="k">"profileDomainPrefs"</span>: { ... }
+}</pre>
+      <p class="backup-src">导入侧校验：<code>format</code> / <code>version</code> / <code>resumes[]</code>（<code>isResumeBackup</code>）/ 映射数据（<code>parseMappingBackup</code>）。<strong>脚本只做生成 + 导入，不写 form-pilot 内部存储。</strong></p>
+    </div>
+    <div>
+      <p class="code-caption">简历导入限制 · docs/resume-import.md</p>
+      <div class="table-wrap">
+        <table class="compact-table">
+          <thead><tr><th>项目</th><th>限制 / 行为</th></tr></thead>
+          <tbody>
+            <tr><td class="id">PDF</td><td>需可选中文本；≤ 50 页；多列会串行；扫描件需先 OCR</td></tr>
+            <tr><td class="id">DOCX</td><td>读 XML / 表格 / 页眉页脚；注意单元格顺序与重复表头</td></tr>
+            <tr><td class="id">DOC</td><td>仅部分 Word 97–2003 / HTML 导出</td></tr>
+            <tr><td class="id">大小</td><td>≤ 10 MiB</td></tr>
+            <tr><td class="id">提取文本</td><td>≤ 250,000 字符 / 12,000 行</td></tr>
+            <tr><td class="id">XML 部件</td><td>DOCX XML 部件合计 ≤ 8 MiB</td></tr>
+            <tr><td class="id">隐私</td><td>本地解析；文件与源文本只在内存；只有确认后的字段写入扩展存储</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  <div class="callout amber"><span class="tag amber tiny">R9</span> form-pilot 备份 <code>version</code> 变更时，生成脚本必须同步调整；导入前先校验格式与版本，失败即回滚。<strong>不写 form-pilot 内部存储。</strong></div>
+
+  <div class="subhead"><h3>6.4 get_jobs 写入点</h3><span class="hint">SQLite 或本地 REST</span></div>
+  <div class="table-wrap">
+    <table class="wide-table">
+      <thead><tr><th>数据</th><th>写入点 / 接口</th><th>规则</th></tr></thead>
+      <tbody>
+        <tr><td><code>ai.introduce</code></td><td>SQLite 或 <code>AiConfigController</code></td><td>从 <code>profile.intro</code> 生成；只写事实；写后回读校验</td></tr>
+        <tr><td><code>boss_config.sayHi</code></td><td><code>BossConfigController</code></td><td>从 <code>profile.greeting</code> 生成；<strong>不得为空</strong>（AI 返回为空时兜底）</td></tr>
+        <tr><td><code>boss_blacklist</code></td><td><code>type</code> + <code>value</code>（SQLite）</td><td><code>type</code> = company / recruiter / job；记录原因</td></tr>
+        <tr><td><code>config</code> KV</td><td><code>ConfigController</code></td><td>键值配置；写前备份；改动记入 M6</td></tr>
+        <tr><td>投递数据（只读）</td><td><code>JobController</code> / <code>BossAnalyticsController</code> 读取 <code>boss_data</code></td><td>不直接改动；M6 只读分析</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="conn-strip"><span>连接：</span><code>jdbc:sqlite:./db/getjobs.db</code><span>·</span><span>GUI / REST：</span><code>http://127.0.0.1:9527</code></div>
+
+  <div class="subhead"><h3>6.5 硬约束与敏感文件清单</h3><span class="hint">全部本地 + .gitignore + 不外发 + 不上传</span></div>
+  <div class="sensitive-grid">
+    <div class="sensitive-card"><h4>profile.json</h4><p>全部个人信息；本地保存，加入 <code>.gitignore</code>，不外发、不上传。</p></div>
+    <div class="sensitive-card"><h4>formpilot-backup.json</h4><p>明文手机号 / 证件号 / 家庭信息；导入完不留在共享目录。</p></div>
+    <div class="sensitive-card"><h4>getjobs.db</h4><p>配置 + 投递记录 + <strong>Cookie 登录态</strong>；本地保存，不拷入仓库，不外发。</p></div>
+    <div class="sensitive-card"><h4>resume_base.pdf / resume.jpg</h4><p>简历个人信息；不投给闭源二进制 / 0★ 新仓。</p></div>
+    <div class="sensitive-card"><h4>浏览器扩展存储</h4><p>form-pilot 保存的表单与简历；只留在本机浏览器，不导出到公开位置。</p></div>
+  </div>
+  <div class="redline-box">
+    <div class="redline-title">统一规则</div>
+    <p class="small mt-8 soft-red-text">全部本地 + <code>.gitignore</code> + 不外发 + 不上传；招招启动后确认云同步关闭；闭源二进制 / 0★ 新仓不喂主账号 Cookie 和简历。</p>
+  </div>
+</section>
+
+<!-- §7 -->
+<section class="section" id="s7">
+  <div class="section-head">
+    <div class="title-wrap"><span class="section-no">§07</span><h2>数据模型</h2></div>
+    <div class="section-meta">§7 · 8 张表 / 字段名照抄 / 唯一索引</div>
+  </div>
+  <p class="lead">所有表存本地 SQLite / 本地文件；时间统一用 ISO-8601 字符串。外部 <code>optimizations</code> 与 <code>applications</code> 是本项目的事实源，<code>boss_data</code> 只读。</p>
+
+  <div class="schema-grid">
+    <div class="schema-card span-2">
+      <div class="schema-head"><h3>jobs</h3><span class="schema-desc">岗位池 / 打分 / 去重状态</span></div>
+      <div class="table-wrap">
+        <table class="schema-table">
+          <thead><tr><th>字段</th><th>类型</th><th>说明</th></tr></thead>
+          <tbody>
+            <tr><td>id</td><td>INTEGER PK</td><td>岗位唯一 ID</td></tr>
+            <tr><td>source_platform</td><td>TEXT</td><td>来源（官网 / 校招官网 / 招招截止表 / BOSS / 猎聘等）</td></tr>
+            <tr><td>company</td><td>TEXT</td><td>公司名</td></tr>
+            <tr><td>title</td><td>TEXT</td><td>岗位名</td></tr>
+            <tr><td>city</td><td>TEXT</td><td>城市</td></tr>
+            <tr><td>salary_range</td><td>TEXT</td><td>薪资范围</td></tr>
+            <tr><td>job_url</td><td>TEXT</td><td>岗位链接</td></tr>
+            <tr><td>jd_text</td><td>TEXT</td><td>JD 全文，M2 打分输入</td></tr>
+            <tr><td>jd_hash</td><td>TEXT</td><td>JD 指纹</td></tr>
+            <tr><td>dedup_key</td><td>TEXT</td><td>company + title + city 归一化键</td></tr>
+            <tr><td>match_score</td><td>INTEGER</td><td>0–100</td></tr>
+            <tr><td>match_reason</td><td>TEXT</td><td>可读匹配理由</td></tr>
+            <tr><td>first_seen_at</td><td>TEXT</td><td>首次采集时间</td></tr>
+            <tr><td>status</td><td>TEXT</td><td>采集 / 筛选状态</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="schema-card span-2">
+      <div class="schema-head"><h3>applications</h3><span class="schema-desc">投递台账（唯一投递事实）</span></div>
+      <div class="table-wrap">
+        <table class="schema-table">
+          <thead><tr><th>字段</th><th>类型</th><th>说明</th></tr></thead>
+          <tbody>
+            <tr><td>id</td><td>INTEGER PK</td><td>投递记录 ID</td></tr>
+            <tr><td>job_id</td><td>INTEGER FK</td><td>→ jobs.id</td></tr>
+            <tr><td>channel</td><td>TEXT</td><td><code>main</code> / <code>supplement</code> / <code>experiment</code> / <code>manual</code></td></tr>
+            <tr><td>tool</td><td>TEXT</td><td><code>form-pilot</code> / <code>get_jobs</code> / <code>manual</code></td></tr>
+            <tr><td>resume_version</td><td>TEXT</td><td>使用的简历版本</td></tr>
+            <tr><td>greeting_text</td><td>TEXT</td><td>实际发送的招呼语</td></tr>
+            <tr><td>submitted_at</td><td>TEXT</td><td>提交时间</td></tr>
+            <tr><td>submitted_by</td><td>TEXT</td><td><code>script</code> / <code>human</code></td></tr>
+            <tr><td>hr_replied_at</td><td>TEXT</td><td>HR 回复时间（人工记录，nullable）</td></tr>
+            <tr><td>status</td><td>TEXT</td><td><code>new</code> / <code>matched</code> / <code>confirmed</code> / <code>submitted</code> / <code>replied</code> / <code>interview</code> / <code>offer</code> / <code>rejected</code> / <code>withdrawn</code> / <code>expired</code></td></tr>
+            <tr><td>next_action</td><td>TEXT</td><td>下一步动作</td></tr>
+            <tr><td>next_action_due</td><td>TEXT</td><td>下一步到期时间</td></tr>
+            <tr><td>notes</td><td>TEXT</td><td>备注</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="schema-card">
+      <div class="schema-head"><h3>job_seen</h3><span class="schema-desc">已见与决策</span></div>
+      <div class="table-wrap"><table class="schema-table">
+        <thead><tr><th>字段</th><th>类型</th><th>说明</th></tr></thead>
+        <tbody>
+          <tr><td>dedup_key</td><td>TEXT</td><td>归一化键</td></tr>
+          <tr><td>company</td><td>TEXT</td><td>公司名</td></tr>
+          <tr><td>title</td><td>TEXT</td><td>岗位名</td></tr>
+          <tr><td>city</td><td>TEXT</td><td>城市</td></tr>
+          <tr><td>jd_hash</td><td>TEXT</td><td>JD 指纹</td></tr>
+          <tr><td>first_seen_at</td><td>TEXT</td><td>首次见到时间</td></tr>
+          <tr><td>decision</td><td>TEXT</td><td><code>apply</code> / <code>skip</code> / <code>blacklist</code></td></tr>
+        </tbody>
+      </table></div>
+    </div>
+
+    <div class="schema-card">
+      <div class="schema-head"><h3>blacklist</h3><span class="schema-desc">四类粒度拦截</span></div>
+      <div class="table-wrap"><table class="schema-table">
+        <thead><tr><th>字段</th><th>类型</th><th>说明</th></tr></thead>
+        <tbody>
+          <tr><td>type</td><td>TEXT</td><td><code>company</code> / <code>keyword</code> / <code>recruiter</code> / <code>job</code></td></tr>
+          <tr><td>value</td><td>TEXT</td><td>命中值</td></tr>
+          <tr><td>reason</td><td>TEXT</td><td>拉黑原因</td></tr>
+          <tr><td>created_at</td><td>TEXT</td><td>创建时间</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+
+    <div class="schema-card">
+      <div class="schema-head"><h3>resumes</h3><span class="schema-desc">版本与差异</span></div>
+      <div class="table-wrap"><table class="schema-table">
+        <thead><tr><th>字段</th><th>类型</th><th>说明</th></tr></thead>
+        <tbody>
+          <tr><td>version</td><td>TEXT PK</td><td>简历版本号</td></tr>
+          <tr><td>file_path</td><td>TEXT</td><td>文件路径（仅本地）</td></tr>
+          <tr><td>direction</td><td>TEXT</td><td>岗位方向</td></tr>
+          <tr><td>diff_vs_base</td><td>TEXT</td><td>相对 base 的表述 / 排序差异</td></tr>
+          <tr><td>created_at</td><td>TEXT</td><td>创建时间</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+
+    <div class="schema-card">
+      <div class="schema-head"><h3>events</h3><span class="schema-desc">风控与运行事件</span></div>
+      <div class="table-wrap"><table class="schema-table">
+        <thead><tr><th>字段</th><th>类型</th><th>说明</th></tr></thead>
+        <tbody>
+          <tr><td>ts</td><td>TEXT</td><td>事件时间</td></tr>
+          <tr><td>type</td><td>TEXT</td><td><code>limit_hit</code> / <code>captcha</code> / <code>ban_suspected</code> / <code>error</code> / <code>pause</code></td></tr>
+          <tr><td>platform</td><td>TEXT</td><td>BOSS / 猎聘 / form-pilot 等</td></tr>
+          <tr><td>detail</td><td>TEXT</td><td>详情；不得存 Cookie 或完整敏感信息</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+
+    <div class="schema-card">
+      <div class="schema-head"><h3>optimizations</h3><span class="schema-desc">M6 外部优化台账</span></div>
+      <div class="table-wrap"><table class="schema-table">
+        <thead><tr><th>字段</th><th>类型</th><th>说明</th></tr></thead>
+        <tbody>
+          <tr><td>id</td><td>INTEGER PK</td><td>优化项 ID</td></tr>
+          <tr><td>phenomenon</td><td>TEXT</td><td>现象（必须带数据）</td></tr>
+          <tr><td>hypothesis</td><td>TEXT</td><td>假设</td></tr>
+          <tr><td>change_desc</td><td>TEXT</td><td>改了什么、落在哪</td></tr>
+          <tr><td>change_target</td><td>TEXT</td><td>profile.json / boss_config / blacklist / ai.prompt / M2 权重 / 网申流程</td></tr>
+          <tr><td>effective_date</td><td>TEXT</td><td>生效日期</td></tr>
+          <tr><td>result</td><td>TEXT</td><td>下周对比结果</td></tr>
+          <tr><td>conclusion</td><td>TEXT</td><td><code>保留</code> / <code>回滚</code> / <code>继续观察</code></td></tr>
+          <tr><td>created_at</td><td>TEXT</td><td>创建时间</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+
+    <div class="schema-card">
+      <div class="schema-head"><h3>sync_log</h3><span class="schema-desc">同步与备份留痕</span></div>
+      <div class="table-wrap"><table class="schema-table">
+        <thead><tr><th>字段</th><th>类型</th><th>说明</th></tr></thead>
+        <tbody>
+          <tr><td>id</td><td>INTEGER PK</td><td>同步记录 ID</td></tr>
+          <tr><td>ts</td><td>TEXT</td><td>同步时间</td></tr>
+          <tr><td>script</td><td>TEXT</td><td>执行的脚本</td></tr>
+          <tr><td>profile_version</td><td>TEXT</td><td>本次 profile 版本</td></tr>
+          <tr><td>target</td><td>TEXT</td><td>form-pilot / get_jobs / resume</td></tr>
+          <tr><td>status</td><td>TEXT</td><td>成功 / 失败</td></tr>
+          <tr><td>backup_path</td><td>TEXT</td><td>写库前时间戳备份路径</td></tr>
+          <tr><td>note</td><td>TEXT</td><td>备注 / 失败原因</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+  </div>
+
+  <div class="unique-note">
+    <div class="callout blue">
+      <span class="tag blue tiny">唯一索引</span><strong>applications(job_id, channel)</strong> 唯一 → 结构性防同一岗位同一渠道重复投递；跨渠道同岗由 M2 去重键与统一 <code>job_id</code> 在投递前拦截，二者叠加保证 <strong>G5 = 0%</strong>。
+    </div>
+    <pre class="code"><span class="c">-- 结构性防重复投递</span>
+<span class="k">CREATE UNIQUE INDEX</span> ux_applications_job_channel
+  <span class="k">ON</span> applications(job_id, channel);</pre>
+  </div>
+</section>
+<!-- §8 -->
+<section class="section" id="s8">
+  <div class="section-head">
+    <div class="title-wrap"><span class="section-no">§08</span><h2>里程碑 P0–P4</h2></div>
+    <div class="section-meta">§8 · 内容 / 出口标准 / 准入门槛</div>
+  </div>
+  <div class="milestone-list">
+    <div class="milestone p0">
+      <div class="ms-badge">P0</div>
+      <div class="ms-body">
+        <div class="ms-title"><h3>基础设施</h3><span class="tag purple tiny">先做</span></div>
+        <p class="ms-content"><strong>内容：</strong>M0 单一事实源、M2 去重打分、M5 台账、黑名单。</p>
+        <p class="ms-exit"><span class="tag green tiny">出口</span>3 家 ATS 纠错 ≤ 5 字段；台账覆盖 100%。</p>
+      </div>
+    </div>
+    <div class="milestone p1">
+      <div class="ms-badge">P1</div>
+      <div class="ms-body">
+        <div class="ms-title"><h3>网申主渠道</h3><span class="tag blue tiny">核心</span></div>
+        <p class="ms-content"><strong>内容：</strong>M3a 标准化、H3 流程、M4 截止日历、M6 启用。</p>
+        <p class="ms-exit"><span class="tag green tiny">出口</span>单份 ≤ 5 分钟；一次填对率 ≥ 95%；连续 2 周零错投。</p>
+      </div>
+    </div>
+    <div class="milestone p2">
+      <div class="ms-badge">P2</div>
+      <div class="ms-body">
+        <div class="ms-title"><h3>知识库同步</h3><span class="tag cyan tiny">单一事实源</span></div>
+        <p class="ms-content"><strong>内容：</strong>§6 三脚本、备份 / 导入、写库前备份、<code>sync_log</code>。</p>
+        <p class="ms-exit"><span class="tag green tiny">出口</span>改一处两端生效 ≤ 2 分钟；可 diff、可回滚；敏感字段未同步到 get_jobs。</p>
+      </div>
+    </div>
+    <div class="milestone p3">
+      <div class="ms-badge">P3</div>
+      <div class="ms-body">
+        <div class="ms-title"><h3>平台补充渠道</h3><span class="tag amber tiny">唯一有风控面的阶段</span></div>
+        <p class="ms-content"><strong>内容：</strong>M3b BOSS + 猎聘限速投递（默认 10 / 20）。</p>
+        <p class="ms-exit"><span class="tag green tiny">出口</span>连续 7 天零风控事件；回复率不低于手动基线。</p>
+      </div>
+    </div>
+    <div class="milestone p4">
+      <div class="ms-badge">P4</div>
+      <div class="ms-body">
+        <div class="ms-title"><h3>优化闭环</h3><span class="tag green tiny">数据驱动</span></div>
+        <p class="ms-content"><strong>内容：</strong>M6 数据闭环、M2 权重迭代。</p>
+        <p class="ms-exit"><span class="tag green tiny">出口</span>闭环率 ≥ 80%；面试转化提升可归因。</p>
+      </div>
+    </div>
+  </div>
+  <div class="gate-note"><strong>准入门槛：</strong>上一阶段未达标不推进；<strong>P3 门槛是“零风控事件”</strong>；一旦出现限流 / 封号迹象，<strong>P3 降级为纯手动且不重试绕过</strong>。</div>
+</section>
+
+<!-- §9 -->
+<section class="section" id="s9">
+  <div class="section-head">
+    <div class="title-wrap"><span class="section-no">§09</span><h2>风控与合规</h2></div>
+    <div class="section-meta">§9 · 红线 / 限速 / 检测 / 处置 / 法律 / 隐私</div>
+  </div>
+
+  <div class="subhead"><h3>9.1 红线 5 条</h3><span class="hint">触发即停，不讨论</span></div>
+  <div class="redline-box">
+    <div class="redline-title">疑似封号 / 限流 → 立即进入停投流程</div>
+    <ul class="redline-list">
+      <li>疑似封号 / 限流 → <strong>全渠道停投 ≥ 72 小时</strong>。</li>
+      <li><strong>不换 IP、不用代理、不改 UA、不用指纹浏览器</strong>去“绕过”；对抗平台管控且只解决网络层一档，其余六档照抓。</li>
+      <li><strong>不注册小号</strong>顶替被封账号。</li>
+      <li><strong>不外发</strong> profile.json / 备份 JSON / 简历 / Cookie。</li>
+      <li>主渠道本身不涉及平台风控，<strong>风险全部集中在 P3</strong>。</li>
+    </ul>
+  </div>
+
+  <div class="subhead"><h3>9.2 限速表</h3><span class="hint">我们只取远低于平台提示的值</span></div>
+  <div class="callout amber rate-note">
+    <span class="tag amber tiny">免责说明</span>平台风控阈值与实现不公开。本节所有“平台侧事实”均为<strong>基于公开资料与社区反馈的推断</strong>，不是对任何平台风控的精确描述。
+  </div>
+  <div class="table-wrap">
+    <table class="wide-table">
+      <thead><tr><th>参数</th><th>我方初始值</th><th>平台侧事实（基于公开资料与社区反馈的推断）</th></tr></thead>
+      <tbody>
+        <tr><td><strong>BOSS 日上限</strong></td><td><strong>10</strong>（兜底模式）</td><td>平台打招呼限额约 <strong>150 次 / 日</strong>；我们主动取更低值</td></tr>
+        <tr><td><strong>猎聘日上限</strong></td><td><strong>20</strong></td><td>主动私信有频控，以平台提示为准</td></tr>
+        <tr><td>投递间隔</td><td><strong>60–180 秒随机</strong></td><td>平台侧会识别固定间隔；禁用固定间隔</td></tr>
+        <tr><td>单次运行时长</td><td><strong>≤ 30 分钟</strong></td><td>之后强制冷却；不长时间连续运行</td></tr>
+        <tr><td>活跃时段</td><td><strong>09:00–21:00</strong></td><td>禁深夜投递</td></tr>
+        <tr><td><code>boss_config.waitTime</code></td><td>保持默认，<strong>不调低</strong></td><td>工具内置等待参数</td></tr>
+        <tr><td><code>boss_config.allowRepeatChat</code></td><td><strong>关闭</strong></td><td>避免骚扰已沟通 HR，降低举报概率</td></tr>
+        <tr><td>智联 / 51job / 拉勾</td><td><strong>不启用</strong></td><td>已停止维护，不投入</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="subhead"><h3>9.3 平台怎么发现自动化</h3><span class="hint">按检测成本从低到高 · 7 类</span></div>
+  <div class="detect-chips">
+    <span class="chip c1"><span class="idx">01</span>业务层异常</span>
+    <span class="chip c2"><span class="idx">02</span>HR 举报标记</span>
+    <span class="chip c3"><span class="idx">03</span>行为节律</span>
+    <span class="chip c4"><span class="idx">04</span>内容指纹</span>
+    <span class="chip c5"><span class="idx">05</span>设备与浏览器特征</span>
+    <span class="chip c6"><span class="idx">06</span>网络层</span>
+    <span class="chip c7"><span class="idx">07</span>账号关联</span>
+  </div>
+  <ul class="detect-grid">
+    <li data-n="01"><strong>业务层异常</strong>：超日上限 / 同岗重复 / 转化率极低；最常见、最有效。</li>
+    <li data-n="02"><strong>HR 举报标记</strong>：HR 标记“不合适 / 骚扰 / 垃圾” → 反向降权；<strong>海投的主要死因</strong>。</li>
+    <li data-n="03"><strong>行为节律</strong>：固定间隔 / 24 小时不间断 / 停留过短 / 无点击轨迹。</li>
+    <li data-n="04"><strong>内容指纹</strong>：同一简历哈希 / 同一招呼语模板大量复制。</li>
+    <li data-n="05"><strong>设备与浏览器特征</strong>：CDP 特征、<code>navigator.webdriver</code>、缺失插件、TLS 指纹、分辨率固定。</li>
+    <li data-n="06"><strong>网络层</strong>：数据中心或代理 IP、多账号同 IP、异地登录。</li>
+    <li data-n="07"><strong>账号关联</strong>：手机号 / 设备指纹 / 身份证；一号被封牵连新号。</li>
+  </ul>
+  <div class="callout amber"><span class="tag amber tiny">再次声明</span>以上为<strong>基于公开资料与社区反馈的推断</strong>；平台阈值与实现不公开，文档不构成对某平台风控的精确描述。</div>
+
+  <div class="subhead"><h3>9.4 处置阶梯</h3><span class="hint">一般不是一步封死 · 4 级</span></div>
+  <div class="ladder-grid">
+    <div class="ladder-card l1">
+      <div class="ladder-no">01 · 降权</div>
+      <h3>Shadow ban</h3>
+      <p class="ladder-row"><b>表现</b>　简历不被推荐、打招呼收不到、岗位变少；<strong>用户通常完全无感</strong>，最常见也最危险。</p>
+      <p class="ladder-row"><b>应对</b>　靠回复率监控发现；停投 <strong>1–2 周</strong>。</p>
+    </div>
+    <div class="ladder-card l2">
+      <div class="ladder-no">02 · 限流</div>
+      <h3>Rate limit</h3>
+      <p class="ladder-row"><b>表现</b>　“今日沟通次数已满”、频繁验证码。</p>
+      <p class="ladder-row"><b>应对</b>　<strong>立即停投 72 小时起</strong>。</p>
+    </div>
+    <div class="ladder-card l3">
+      <div class="ladder-no">03 · 短期封禁</div>
+      <h3>Temporary ban</h3>
+      <p class="ladder-row"><b>表现</b>　封禁 <strong>1–7 天</strong>。</p>
+      <p class="ladder-row"><b>应对</b>　停投并评估是否继续使用脚本。</p>
+    </div>
+    <div class="ladder-card l4">
+      <div class="ladder-no">04 · 永久封禁</div>
+      <h3>Permanent ban</h3>
+      <p class="ladder-row"><b>表现</b>　账号停用、简历下架；<strong>无法恢复</strong>；手机号可能被关联。</p>
+      <p class="ladder-row"><b>应对</b>　不再使用该账号做自动化；<strong>不注册小号顶替</strong>。</p>
+    </div>
+  </div>
+
+  <div class="subhead"><h3>9.5 法律与协议</h3><span class="hint">降低自动化强度，而不是提高绕过能力</span></div>
+  <div class="legal-grid">
+    <div class="legal-card">
+      <h3>平台协议与法律边界</h3>
+      <ul>
+        <li>各平台用户协议普遍禁止自动化访问 / 批量投递 / 爬取，<strong>违约后果是账号处置</strong>。</li>
+        <li>理论上平台可依《反不正当竞争法》主张权利，但对个人求职者提起诉讼的公开案例极少。</li>
+      </ul>
+    </div>
+    <div class="callout red flush-top">
+      <span class="tag red tiny">结论</span><strong>风险可控但不等于零</strong><br>降低风险的唯一有效手段是<strong>降低自动化强度</strong>，而不是提高绕过能力。
+    </div>
+  </div>
+
+  <div class="subhead"><h3>9.6 隐私</h3><span class="hint">敏感字段只进 form-pilot</span></div>
+  <div class="privacy-grid">
+    <div class="privacy-card">
+      <span class="tag red tiny">范围</span>
+      <h4>敏感个人信息</h4>
+      <p>家庭 / 紧急联系人 / 声明、证件号、户籍、档案；以及手机号、邮箱、微信号、通讯地址、Cookie、简历全文。</p>
+    </div>
+    <div class="privacy-card">
+      <span class="tag green tiny">工具</span>
+      <h4>只用源码可审计、数据存本地</h4>
+      <p>闭源二进制 / 0★ 新仓<strong>不喂主账号 Cookie 和简历</strong>；不用 ghost-job。</p>
+    </div>
+    <div class="privacy-card">
+      <span class="tag amber tiny">招招</span>
+      <h4>启动后确认云同步关闭</h4>
+      <p>只用截止表 + CSV；自动投递控制台、短信验证码 APK、语音助手、云同步全部停用。</p>
+    </div>
+    <div class="privacy-card">
+      <span class="tag blue tiny">分级</span>
+      <h4>敏感字段分级执行 §6.1</h4>
+      <p>S3 只进 form-pilot，不同步 get_jobs；所有本地敏感文件加入 <code>.gitignore</code>，不外发、不上传。</p>
+    </div>
+  </div>
+</section>
+
+<!-- §10 -->
+<section class="section" id="s10">
+  <div class="section-head">
+    <div class="title-wrap"><span class="section-no">§10</span><h2>度量与复盘</h2></div>
+    <div class="section-meta">§10 · 指标 / 定义 / 频率 / 复盘动作</div>
+  </div>
+  <div class="table-wrap">
+    <table class="wide-table">
+      <thead><tr><th>指标</th><th>定义</th><th>频率</th><th>目标 / 红线</th></tr></thead>
+      <tbody>
+        <tr><td>网申单份工时</td><td>从打开网申页到人工提交的主动操作时间</td><td>每周</td><td>≤ 5 分钟（G1）</td></tr>
+        <tr><td>字段一次填对率</td><td>H3 未修改的自动填充字段 ÷ 自动填充字段总数</td><td>每周</td><td>≥ 95%（G2）</td></tr>
+        <tr><td>日投递量（按渠道）</td><td>当日 <code>submitted</code> 的 applications，按 channel 拆分</td><td>每日</td><td>预算内；不得突破限速</td></tr>
+        <tr><td>HR 回复率</td><td><code>hr_replied_at</code> 非空数 ÷ <code>submitted</code> 数</td><td>每周</td><td>不低于纯手动基线（G4）</td></tr>
+        <tr><td>面试转化率</td><td><code>interview</code> 数 ÷ <code>submitted</code> 数</td><td>每周</td><td>跟踪；用于反推 M2 权重</td></tr>
+        <tr><td>有效投递率</td><td><code>match_score ≥ 70</code> 且已投递数 ÷ 总采集数</td><td>每周</td><td>跟踪</td></tr>
+        <tr><td>重复投递率</td><td>同一岗位跨渠道 / 跨平台重复投递数 ÷ 已投递数</td><td>每周</td><td><strong>0%</strong>（G5）</td></tr>
+        <tr><td><strong>风控事件数</strong></td><td>events 中 <code>limit_hit</code> / <code>captcha</code> / <code>ban_suspected</code> 事件数</td><td>每日</td><td><span class="tag red tiny">红线</span><strong>0</strong>（G6）</td></tr>
+        <tr><td><strong>优化项闭环率</strong></td><td>已填写结论的 optimizations ÷ 已记录 optimizations</td><td>每周</td><td>≥ 80%（G9）</td></tr>
+        <tr><td><strong>同步一致性</strong></td><td>profile.json 与两端实际生效字段的不一致字段数</td><td>每次同步后</td><td>0（G8 支撑）</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="review-grid">
+    <div class="review-card">
+      <h3>每周：权重迭代</h3>
+      <p>每周用 <code>interview</code> / <code>offer</code> 数据反推 M2 权重；每次尽量只改一个变量，并记入 M6。</p>
+    </div>
+    <div class="review-card amber">
+      <h3>风控事件：回退并降速</h3>
+      <p>出现风控事件 → 回退上一里程碑并调低限速；不重试、不换 IP、不绕过。</p>
+    </div>
+    <div class="review-card cyan">
+      <h3>网申填错：反向补事实源</h3>
+      <p>网申填错字段 → 反向补 <code>profile.json</code>，并在 M6 记录；H3 继续逐字段人工核对。</p>
+    </div>
+  </div>
+</section>
+
+<!-- §11 -->
+<section class="section" id="s11">
+  <div class="section-head">
+    <div class="title-wrap"><span class="section-no">§11</span><h2>风险登记册 R1–R10</h2></div>
+    <div class="section-meta">§11 · 风险 / 概率 / 影响 / 缓解</div>
+  </div>
+  <div class="table-wrap">
+    <table class="wide-table">
+      <thead><tr><th>ID</th><th>风险</th><th>概率</th><th>影响</th><th>缓解</th></tr></thead>
+      <tbody>
+        <tr>
+          <td class="id"><strong>R1</strong></td><td>主账号被封</td><td><span class="tag amber tiny">中</span></td><td><span class="tag red tiny">高</span></td>
+          <td>仅 P3 有风控面；BOSS 10 / 猎聘 20；随机间隔 60–180s；单次 ≤30min；仅 09:00–21:00；疑似即全停 ≥72h；保留手动投递能力。</td>
+        </tr>
+        <tr>
+          <td class="id"><strong>R2</strong></td><td>降权无感知</td><td><span class="tag red tiny">高</span></td><td><span class="tag amber tiny">中</span></td>
+          <td>监控 HR 回复率与有效投递率；异常低于基线即停投 1–2 周；不依赖平台不透明指标。</td>
+        </tr>
+        <tr>
+          <td class="id"><strong>R3</strong></td><td>平台改版导致脚本失效</td><td><span class="tag red tiny">高</span></td><td><span class="tag amber tiny">中</span></td>
+          <td>工具固定版本；小批量试跑；失效即退回手动；不自行改源码、不绕过。</td>
+        </tr>
+        <tr>
+          <td class="id"><strong>R4</strong></td><td>简历 / 个人信息外泄</td><td><span class="tag green tiny">低</span></td><td><span class="tag red tiny">高</span></td>
+          <td>只用可审计本地工具；不对闭源 / 0★ 新仓提供 Cookie 与简历；敏感字段分级；<code>.gitignore</code>；不外发。</td>
+        </tr>
+        <tr>
+          <td class="id"><strong>R5</strong></td><td>网申填错字段（户籍 / 档案 / 声明）</td><td><span class="tag amber tiny">中</span></td><td><span class="tag amber tiny">中</span></td>
+          <td><strong>H3 人工逐字段核对 + 只填不提交</strong>；错题反向补 <code>profile.json</code>；连续 2 周零错投才推进。</td>
+        </tr>
+        <tr>
+          <td class="id"><strong>R6</strong></td><td>0★ 新工具不可靠</td><td><span class="tag amber tiny">中</span></td><td><span class="tag amber tiny">中</span></td>
+          <td>只用招招数据展示 / 截止表 + CSV；停用自动投递、验证码 APK、语音助手、云同步；启动确认关闭。</td>
+        </tr>
+        <tr>
+          <td class="id"><strong>R7</strong></td><td>get_jobs 非商用许可</td><td><span class="tag gray tiny">—</span></td><td><span class="tag green tiny">低</span></td>
+          <td>仅自用，不对外分发、不商业化。</td>
+        </tr>
+        <tr>
+          <td class="id"><strong>R8</strong></td><td>get_jobs 单点依赖：只维护 BOSS + 猎聘</td><td><span class="tag red tiny">高</span></td><td><span class="tag amber tiny">中</span></td>
+          <td>P3 仅作为补充；主渠道 M1 不依赖 get_jobs；平台不可用时退回纯手动，不拼凑其他渠道。</td>
+        </tr>
+        <tr>
+          <td class="id"><strong>R9</strong></td><td>同步脚本与上游格式不同步（备份 version / db schema / API 变更）</td><td><span class="tag amber tiny">中</span></td><td><span class="tag amber tiny">中</span></td>
+          <td>固定并记录上游版本；同步前校验 schema / format / version；先备份再写；失败回滚；<code>sync_log</code> 留痕；格式变更即更新脚本。</td>
+        </tr>
+        <tr>
+          <td class="id"><strong>R10</strong></td><td>明文敏感文件泄露（profile.json / 备份 JSON / getjobs.db / Cookie）</td><td><span class="tag green tiny">低</span></td><td><span class="tag red tiny">高</span></td>
+          <td>全部本地保存 + <code>.gitignore</code> + 最小暴露；不外发、不上传；写前时间戳备份；截图 / 日志脱敏。</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- §12 -->
+<section class="section" id="s12">
+  <div class="section-head">
+    <div class="title-wrap"><span class="section-no">§12</span><h2>待确认问题</h2></div>
+    <div class="section-meta">§12 · 7 条 / 先确认 Q1 再开工</div>
+  </div>
+  <ol class="question-list">
+    <li class="question-card">
+      <span class="q-title">目标公司清单</span>
+      <p>前置依赖；决定 M1 优先级、M2 公司类型权重与黑名单初始值。</p>
+    </li>
+    <li class="question-card">
+      <span class="q-title">目标岗位方向与城市</span>
+      <p>决定 <code>boss_config.keywords</code> / <code>cityCode</code>、简历版本方向与 M2 权重。</p>
+    </li>
+    <li class="question-card">
+      <span class="q-title">是否需要海外 ATS 覆盖</span>
+      <p>决定是否启用 <code>sushi</code> 作为备用通道。</p>
+    </li>
+    <li class="question-card">
+      <span class="q-title">BOSS / 猎聘日投递预算</span>
+      <p>我方默认 10 / 20；确认是否下调或调整。</p>
+    </li>
+    <li class="question-card">
+      <span class="q-title">是否有内推渠道</span>
+      <p>内推优先级高于网申，会改变主渠道结构。</p>
+    </li>
+    <li class="question-card">
+      <span class="q-title">profile.json 是否包含户籍 / 档案 / 家庭 / 证件号</span>
+      <p>默认包含，但<strong>只同步 form-pilot</strong>。</p>
+    </li>
+    <li class="question-card">
+      <span class="q-title">是否接受“BOSS 全程手动”的保守方案</span>
+      <p>若接受，则 P3 只做猎聘。</p>
+    </li>
+  </ol>
+</section>
+
+<footer class="doc-footer">
+  <div>
+    <h2 class="footer-title">v0.2 变更摘要</h2>
+    <ol class="change-grid">
+      <li>修正 get_jobs 平台范围：仅 BOSS + 猎聘</li>
+      <li>渠道优先级重排：网申主、平台补充</li>
+      <li>新增 M6 优化台账</li>
+      <li>新增知识库同步（§6）</li>
+      <li>里程碑重排为 P0–P4</li>
+      <li>限速表补平台侧事实并标注为推断</li>
+      <li>风险新增 R8 / R9 / R10</li>
+      <li>章节重编号</li>
+    </ol>
+  </div>
+  <div class="colophon">
+    <p>本图为 PRD v0.2 的可视化整理，细节以源文件为准。</p>
+    <p class="source-line">源文件：<code>Job_finder/PRD.md</code> · 可视化：<code>Job_finder/index.html</code><br>自包含单文件 · 无外链 · 无 JS · 设计基准 1440px</p>
+  </div>
+</footer>
+
+</div>
+</body>
+</html>

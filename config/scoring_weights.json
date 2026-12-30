@@ -1,0 +1,14 @@
+{
+  "_note": "PRD v0.2 §5 M2：首版 8 维等权（各 1/8）。后续按 M6 的回复率/面试转化调整并留痕。",
+  "weights": {
+    "skills": 1.0,
+    "experience": 1.0,
+    "education": 1.0,
+    "location": 1.0,
+    "salary": 1.0,
+    "time": 1.0,
+    "direction": 1.0,
+    "company_type": 1.0
+  },
+  "threshold": 70
+}

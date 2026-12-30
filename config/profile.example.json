@@ -1,0 +1,48 @@
+{
+  "_note": "演示用虚构样例，不是真实人物资料。不要用它覆盖你的 profile.json。",
+  "basic": {
+    "name": "林晓",
+    "gender": "女",
+    "birthday": "2003-06",
+    "political_status": "共青团员",
+    "phone": "13800000000",
+    "email": "linxiao@example.invalid",
+    "wechat": "linxiao_demo",
+    "current_city": "上海"
+  },
+  "address": {
+    "mailing_address": "上海市浦东新区演示路 1 号",
+    "postal_code": "200120",
+    "hukou": "浙江省杭州市",
+    "archive_location": "浙江省人才市场"
+  },
+  "education": [
+    {"school": "东华工业大学", "degree": "本科", "major": "软体工程", "start": "2021-09", "end": "2025-06"}
+  ],
+  "experience": [
+    {"company": "星桥网络科技", "title": "前端开发实习生", "start": "2024-06", "end": "2025-03", "summary": "参与面向企业的管理系统前端开发，参与组件库维护与性能优化。"}
+  ],
+  "projects": [
+    {"name": "组件库与表格工具", "role": "前端开发", "start": "2024-03", "end": "2024-10", "summary": "使用 TypeScript、React 构建设可复用的前端组件库；实现可搜索的表格、表单校验和自动化测试。"}
+  ],
+  "skills": [
+    {"name": "前端开发", "level": "能独立完成"},
+    {"name": "React", "level": "熟练"},
+    {"name": "TypeScript", "level": "熟练"},
+    {"name": "自动化测试", "level": "了解"}
+  ],
+  "intention": {
+    "role": "前端开发工程师",
+    "expected_salary": "12-20k",
+    "available_from": "2026-07-01",
+    "locations": ["上海", "杭州"]
+  },
+  "family": {
+    "emergency_contact": {"name": "林示", "relation": "父母", "phone": "13900000000"},
+    "members": [{"relation": "父亲", "name": "林示"}],
+    "declaration_preference": "服从安排"
+  },
+  "idcard": {"number": "000000000000000000"},
+  "intro": "2025 届软体工程本科毕业生，方向前端开发。做过企业管理系统与前端组件库，熟悉 React/TypeScript，了解自动化测试。",
+  "greeting": "您好，我是林晓，前端开发方向，做过 React 组件库与企业管理系统。看了岗位描述，觉得方向很匹配，希望能有机会进一步沟通。"
+}
